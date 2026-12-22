@@ -39,6 +39,7 @@ import { Source } from "./source";
 import { Stamp } from "./art";
 import { Editions } from "./editions";
 import { Listening } from "./listening";
+import { ContextSurgeon } from "./context-surgeon";
 import { Workshop } from "./workshop";
 import { Desk, pages } from "./desk";
 import { createInbox, InboxDrawer, InboxButton } from "./inbox";
@@ -66,7 +67,8 @@ function Themes() {
     </div>
   );
 }
-const demos = ["Paper Studies", "Side B", "Open Studio"];
+const demos = ["Paper Studies", "Side B", "Open Studio", "Context Surgeon"];
+const demoRoutes = ["showcase", "records", "workshops", "context"];
 const themes = Object.keys(tokens.themes) as Theme[];
 // The comparison is URL-only and never overwrites normal preview preferences.
 const layout = () => new URLSearchParams(location.search).get("layout");
@@ -135,8 +137,7 @@ function App() {
   }
   const [page, setPage] = createSignal(location.hash.slice(1) || "showcase");
   const [commands, setCommands] = createSignal(false);
-  const index = () =>
-    Math.max(0, ["showcase", "records", "workshops"].indexOf(page()));
+  const index = () => Math.max(0, demoRoutes.indexOf(page()));
   const showcase = () =>
     !pages.some((n) => n.slug === page() && n.slug !== "showcase");
   createEffect(() => {
@@ -206,7 +207,7 @@ function App() {
     ...demos.map((label, i) => ({
       label,
       group: "Examples",
-      run: () => go(["showcase", "records", "workshops"][i]),
+      run: () => go(demoRoutes[i]),
     })),
     ...(["jobs", "admin"].includes(page())
       ? [{ label: "New job", group: "Actions", run: () => studio.edit() }]
@@ -439,7 +440,7 @@ function App() {
               <For each={demos}>
                 {(d, i) => (
                   <a
-                    href={"#" + ["showcase", "records", "workshops"][i()]}
+                    href={"#" + demoRoutes[i()]}
                     aria-current={index() === i() ? "page" : undefined}
                   >
                     <small>0{i() + 1}</small> {d}
@@ -461,6 +462,9 @@ function App() {
             </Match>
             <Match when={page() === "workshops"}>
               <Workshop />
+            </Match>
+            <Match when={page() === "context"}>
+              <ContextSurgeon />
             </Match>
           </Cases>
         </main>

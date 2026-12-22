@@ -781,3 +781,214 @@ body {
     width: 18px;
   }
 }
+.surgeon {
+  padding-block: var(--op-gutter);
+  overflow-wrap: anywhere;
+}
+.op .surgeon h1 {
+  font-size: clamp(2.15rem, 4.9vw, 4rem);
+}
+.op .surgeon h2 {
+  font-size: clamp(1.35rem, 2.1vw, 1.8rem);
+}
+.surgeon select {
+  color: var(--op-ink);
+  background: var(--op-panel);
+  border: 1px solid var(--op-edge);
+  padding: 0 10px;
+  font-size: 14px;
+  min-height: var(--op-hit);
+}
+.cs-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.cs-jump {
+  display: none;
+  background: transparent;
+  border: 0;
+  min-height: var(--op-hit);
+  color: var(--op-action);
+  font-weight: 550;
+  padding: 0;
+}
+.cs-head {
+  margin-bottom: 12px;
+}
+.cs-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(22px, 4vw, 60px);
+  margin-block: 28px;
+}
+.cs-rule {
+  border-top: 2px solid var(--op-ink);
+  padding-top: 12px;
+}
+.cs-number {
+  font: 13px var(--op-mono);
+  margin-block: 12px 16px;
+  color: var(--op-muted);
+  align-items: baseline;
+}
+.cs-number strong {
+  font: 540 clamp(2.15rem, 4vw, 3.4rem)/1 var(--op-sans);
+  color: var(--op-ink);
+  letter-spacing: -0.05em;
+}
+.cs-map {
+  display: grid;
+  grid-template-columns: repeat(48, 1fr);
+  gap: 2px;
+}
+.cs-map i {
+  aspect-ratio: 1;
+  cursor: pointer;
+  border-radius: 1px;
+}
+.cs-map i[data-slot="-1"] {
+  cursor: default;
+  opacity: .55;
+}
+.cs-map i:hover {
+  outline: 1px solid var(--op-ink);
+}
+.cs-key {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 2px 14px;
+  margin-block: 14px 8px;
+}
+.cs-key button {
+  display: flex;
+  text-align: left;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--op-hit);
+  padding: 5px 8px;
+  font-size: 14px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom-color: var(--op-rule);
+  color: inherit;
+}
+.cs-key button:is(:hover,[aria-pressed="true"]) {
+  border-color: var(--op-ink);
+  background: var(--op-panel);
+}
+.cs-key i {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  box-shadow: inset 0 0 0 1px var(--op-shadow);
+}
+.cs-key span {
+  margin-left: auto;
+  font: 12px var(--op-mono);
+}
+.cs-detail {
+  display: grid;
+  gap: 12px;
+  padding: var(--op-gutter);
+  margin: var(--op-flow) 0;
+  border: 1px solid var(--op-edge);
+  background: var(--op-panel);
+}
+.cs-detail p {
+  white-space: pre-wrap;
+  font-size: 14px;
+}
+.cs-detail small {
+  color: var(--op-muted);
+}
+.cs-detail .op-button {
+  justify-self: start;
+}
+.cs-answers {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 8px;
+  font-size: 14px;
+}
+.cs-answers small {
+  display: block;
+  margin-bottom: 4px;
+}
+.cs-answers div {
+  padding-top: 6px;
+  border-top: 2px solid var(--op-rule);
+}
+.cs-answers [data-selected="true"] {
+  border-color: var(--op-action);
+}
+.surgeon .op-score-wrap {
+  padding: 0;
+}
+.surgeon .op-scores th {
+  min-width: 0;
+}
+.surgeon .op-scores td {
+  width: 17%;
+}
+.surgeon .op-score:not([aria-pressed="true"])[aria-label$="· 0%"] {
+  color: var(--op-danger);
+  background: color-mix(in srgb, var(--op-danger) 8%, var(--op-panel));
+}
+.cs-detail[data-lost="true"] .op-meta {
+  color: var(--op-danger);
+}
+.surgeon summary {
+  cursor: pointer;
+  padding-block: 10px;
+  font-weight: 550;
+}
+.cs-foot {
+  padding-top: var(--op-flow);
+  border-top: 1px solid var(--op-rule);
+  font: 13px var(--op-mono);
+}
+@media (max-width: 890px) {
+  .cs-jump {
+    display: block;
+  }
+  .cs-grid {
+    margin-top: 8px;
+    grid-template-columns: 100%;
+  }
+  .cs-map {
+    grid-template-columns: repeat(32, 1fr);
+  }
+}
+@media (max-width: 490px) {
+  .surgeon .op-row {
+    gap: 5px;
+  }
+  .surgeon .op-button, .surgeon select {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+  .cs-key {
+    gap: 2px 6px;
+  }
+  .cs-key button {
+    font-size: 12px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .cs-key i {
+    width: 8px;
+    height: 8px;
+  }
+  .cs-key span {
+    font-size: 11px;
+  }
+  .surgeon .op-scores td {
+    width: 20%;
+  }
+  .surgeon .op-scores th {
+    padding: 3px;
+  }
+}

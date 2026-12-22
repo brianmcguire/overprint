@@ -126,6 +126,7 @@ try {
         "activity",
         "lab",
         "proof",
+        "context",
       ].entries()) {
         await page.goto(url + "#" + slug);
         await ready();
@@ -138,7 +139,7 @@ try {
         const sample =
           ["Pop", "Mono", "Night"][j] === theme ||
           (theme === "Night" && (slug === "admin" || slug === "proof")) ||
-          (theme === "Pop" && slug === "lab")
+          (theme === "Pop" && (slug === "lab" || slug === "context"))
             ? (width === 390 ? "mobile-" : "") + slug
             : null;
         if (sample || theme === "Mono")
@@ -671,7 +672,7 @@ try {
   await audit("native");
   assert.deepEqual([...errors], []);
   console.log(
-    "96 default views, 8 Press views, layout comparison, native page, snapshots, scope, navigation, audio, focus and state passed",
+    "104 default views, 8 Press views, layout comparison, native page, snapshots, scope, navigation, audio, focus and state passed",
   );
 } finally {
   await browser?.close();

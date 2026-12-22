@@ -271,7 +271,7 @@ mobile(
 );
 
 mobile(
-  "the three showcases retain selections and return focus after taps",
+  "prints, records and workshops retain selections and return focus after taps",
   async ({ go, page, button }) => {
     await go("#showcase");
     const featured = button("View featured print");
@@ -534,5 +534,46 @@ mobile(
         }
       }
     }
+  },
+);
+
+mobile(
+  "Context Surgeon compares summaries and protects pinned evidence",
+  async ({ go, page, button }) => {
+    await go("#showcase");
+    await page
+      .getByRole("link", { name: "Context Surgeon", exact: true })
+      .tap();
+    const matrix = page.locator(".op-scores tbody");
+    const retained = page.locator(".cs-rule [role=status]");
+    const count = page.locator(".cs-number strong").first();
+    assert.equal(await count.innerText(), "94,216");
+    await button("Compact & test").tap();
+    assert.equal(await count.innerText(), "16,648");
+    assert.match(await retained.innerText(), /3 \/ 5/);
+    const lost = matrix.locator("tr").nth(1).locator("button").last();
+    await lost.focus();
+    await page.keyboard.press("Enter");
+    assert.match(await page.locator(".cs-answers").innerText(), /production/);
+    await page.getByRole("button", { name: /Restore fact/ }).tap();
+    assert.match(await retained.innerText(), /4 \/ 5/);
+    assert.doesNotMatch(
+      await page.locator(".cs-detail p").first().innerText(),
+      /production/,
+    );
+    await button("Undo").tap();
+    assert.match(await retained.innerText(), /3 \/ 5/);
+    await button("Pin").tap();
+    await button("Compact & test").tap();
+    assert.match(await retained.innerText(), /4 \/ 5/);
+    await page.locator(".cs-key button").first().tap();
+    await button("Cut").tap();
+    await button("Restore & pin source").tap();
+    assert.match(await retained.innerText(), /5 \/ 5/);
+    await page.getByLabel("Scenario").selectOption("1");
+    assert.match(await matrix.innerText(), /How many copies/);
+    await button("Compact & test").tap();
+    await button("Reset").tap();
+    assert.match(await retained.innerText(), /5 \/ 5/);
   },
 );

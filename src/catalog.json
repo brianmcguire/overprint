@@ -212,7 +212,7 @@
   {
     "name": "ContextMeter",
     "group": "AI tools",
-    "usage": "Break down a finite token budget. Use disjoint counts so cached tokens are counted once. Zero, spare capacity and overflow stay explicit.",
+    "usage": "Break down a finite token budget. Use disjoint counts so cached tokens are counted once. Zero, spare capacity and overflow stay explicit. In Context Surgeon, tab to Compact & test and press Enter. Choose a missed answer in the matrix and restore the fact to see its token cost.",
     "example": "<Stack><ContextMeter label=\"Context window\" limit={4096} sections={[{label:\"Instructions\",tokens:512},{label:\"Documents\",tokens:2048},{label:\"History\",tokens:enabled()?768:0},{label:\"Output reserve\",tokens:1024}]}/><Button aria-pressed={enabled()} onClick={()=>setEnabled(!enabled())}>Include history</Button></Stack>"
   },
   {
