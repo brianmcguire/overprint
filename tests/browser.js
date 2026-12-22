@@ -144,6 +144,12 @@ try {
             : null;
         if (sample || theme === "Mono")
           await snapshot(sample, theme === "Mono");
+        if (sample === "context") {
+          await button("Compact & test").click();
+          await page.mouse.move(0, 0);
+          await audit(label + " automatic recovery");
+          await snapshot("context-recovery", false);
+        }
       }
       console.log("Checked", width, theme);
     }

@@ -43,7 +43,7 @@ Open a name for the desktop screenshot, or use the last column for the phone vie
 | [Run explorer](docs/previews/lab.png) | Replay a captioning run, inspect a step and compare two evaluations. | [Pop](docs/previews/mobile-lab.png) |
 | [Paper Studies](docs/previews/showcase.png) | Save a print and filter the collection. | [Pop](docs/previews/mobile-showcase.png) |
 | [Side B](docs/previews/records.png) | Play a four-second synthesised track preview. | [Mono](docs/previews/mobile-records.png) |
-| [Context Surgeon](docs/previews/context.png) | Choose **Compact & test**, inspect a missed answer and restore the fact. Compare the token budget before and after. | [Pop](docs/previews/mobile-context.png) |
+| [Context Surgeon](docs/previews/context.png) | Choose **Compact & test** to [recover a correction](docs/previews/context-recovery.png). Set the target to **Roomy** and choose **Recover to target** to restore the missing test name. | [Pop](docs/previews/mobile-context.png) |
 | [Open Studio](docs/previews/workshops.png) | Filter workshops and add a session to your day. | [Night](docs/previews/mobile-workshops.png) |
 
 <details>

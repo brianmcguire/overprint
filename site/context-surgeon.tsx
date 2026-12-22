@@ -28,16 +28,21 @@ export function ContextSurgeon() {
   const [selected, select] = createSignal(0);
   const [cell, setCell] = createSignal({ row: "0", column: 2 });
   const [previous, setPrevious] = createSignal<Edit[]>();
+  const [tier, setTier] = createSignal(1);
+  const [recovered, setRecovered] = createSignal("");
   const [message, say] = createSignal("Select a colour to inspect its source.");
   function reset() {
+    setTier(1);
+    setRecovered("");
     setEdits(initial());
     setPrevious(undefined);
     select(0);
     setCell({ row: "0", column: 2 });
     say("Original context restored.");
   }
-  function change(next: Edit[], note: string) {
-    setPrevious(edits());
+  function change(next: Edit[], note: string, before = edits()) {
+    setRecovered("");
+    setPrevious(before);
     setEdits(next);
     say(note);
   }
@@ -50,14 +55,6 @@ export function ContextSurgeon() {
     );
   }
   const automatic = (i: number): Mode => (i < 4 ? "Brief" : "Full");
-  function compact() {
-    const next = edits().map((e, i) =>
-      e.mode === "Full" ? { ...e, mode: automatic(i) } : e,
-    );
-    change(next, "Compacted unpinned sources and checked all five answers.");
-    const lost = results().findIndex((row) => !row.scores[2]);
-    if (lost >= 0) inspect(lost, 2);
-  }
   function inspect(i: number, column = 2) {
     select(i);
     if (i < 5) setCell({ row: String(i), column });
@@ -79,13 +76,97 @@ export function ContextSurgeon() {
   function draft(i: number) {
     return excerpt(i, edits()[i].mode, edits()[i].rescue);
   }
+  function tokens({ mode, rescue }: Edit, i: number) {
+    if (mode === "Cut") return 0;
+    if (mode === "Brief") return briefCosts[i] + (rescue ? rescueCost(i) : 0);
+    return job().counts[i];
+  }
+  const allocation = (items: Edit[]) =>
+    items.reduce((sum, item, i) => sum + tokens(item, i), 0);
+  const shorten = (items: Edit[]) =>
+    items.map((e, i) => (e.mode === "Full" ? { ...e, mode: automatic(i) } : e));
+  const baseline = shorten(initial());
+  // The fixtures identify corrected instructions independently of the quiz.
+  const candidates = createMemo(() =>
+    job()
+      .sources.flatMap((s, i) =>
+        automatic(i) === "Brief" && !s.summary.includes(s.answer)
+          ? [{ i, correction: !!s.stale, cost: rescueCost(i) }]
+          : [],
+      )
+      .sort(
+        (a, b) =>
+          Number(b.correction) - Number(a.correction) || a.cost - b.cost,
+      ),
+  );
+  const targets = createMemo(() => {
+    const base = allocation(baseline);
+    const corrected =
+      base +
+      candidates()
+        .filter((c) => c.correction)
+        .reduce((sum, c) => sum + c.cost, 0);
+    const all = base + candidates().reduce((sum, c) => sum + c.cost, 0);
+    return [base, corrected, all, capacity];
+  });
+  const target = () => targets()[tier()];
+  function plan(items: Edit[], includeChecks: boolean) {
+    const next = items.slice();
+    let room = target() - allocation(items);
+    const restored: number[] = [];
+    for (const { i, correction, cost } of candidates()) {
+      if (
+        (!correction && !includeChecks) ||
+        items[i].mode !== "Brief" ||
+        items[i].rescue ||
+        cost > room
+      )
+        continue;
+      next[i] = { mode: "Brief", rescue: true };
+      restored.push(i);
+      room -= cost;
+    }
+    return { next, restored };
+  }
+  const auto = createMemo(() => plan(baseline, false).next);
+  const retry = createMemo(() => plan(edits(), true));
+  function recover(compacting: boolean) {
+    const start = compacting ? shorten(edits()) : edits();
+    const { next, restored } = compacting ? plan(start, false) : retry();
+    if (restored.length) {
+      const facts = restored.map((i) => {
+        const s = job().sources[i];
+        return s.stale ? s.stale + " → " + s.answer : s.answer;
+      });
+      const note =
+        (compacting ? "Auto" : "Recovered") +
+        " · " +
+        facts.join(", ") +
+        " (+" +
+        (allocation(next) - allocation(start)) +
+        " tokens)";
+      change(next, "Select a result to compare all three answers.", start);
+      setRecovered(note);
+      inspect(restored[0]);
+    } else if (compacting) {
+      change(next, "Compacted unpinned sources and checked all five answers.");
+      const lost = results().findIndex((row) => !row.scores[2]);
+      if (lost >= 0) inspect(lost, 2);
+    }
+  }
+  function undo() {
+    setEdits(previous()!);
+    setPrevious(undefined);
+    setRecovered("");
+    say("Last change undone.");
+  }
   function answer(i: number, column: number) {
     const s = job().sources[i];
     const text =
       column === 0
         ? s.original
         : column === 1
-          ? excerpt(i, automatic(i))
+          ? excerpt(i, auto()[i].mode, auto()[i].rescue)
           : draft(i);
     return text.includes(s.answer)
       ? s.answer
@@ -109,15 +190,7 @@ export function ContextSurgeon() {
   const score = (column: number) =>
     results().reduce((n, r) => n + r.scores[column], 0);
   const sections = createMemo(() =>
-    edits().map(({ mode, rescue }, i) => ({
-      label: labels[i],
-      tokens:
-        mode === "Cut"
-          ? 0
-          : mode === "Brief"
-            ? briefCosts[i] + (rescue ? rescueCost(i) : 0)
-            : job().counts[i],
-    })),
+    edits().map((item, i) => ({ label: labels[i], tokens: tokens(item, i) })),
   );
   const total = () => sections().reduce((n, s) => n + s.tokens, 0);
   const saved = () => job().counts.reduce((a, b) => a + b, 0) - total();
@@ -131,6 +204,34 @@ export function ContextSurgeon() {
   const colour = (i: number) => "var(--op-" + (colours[i] ?? "rule") + ")";
   const index = () => Number(cell().row);
   const missed = () => !results()[index()].scores[2];
+  function hint() {
+    if (edits().every((e) => e.mode === "Full"))
+      return "Compact to recover corrections first. Then check what still fits.";
+    if (total() > target())
+      return (
+        format(total() - target()) +
+        " over target. Shorten a source or raise the target."
+      );
+    const { restored, next } = retry();
+    if (restored.length)
+      return (
+        "Recover " +
+        restored.length +
+        (restored.length === 1 ? " answer" : " answers") +
+        " for " +
+        (allocation(next) - total()) +
+        " tokens."
+      );
+    if (
+      candidates().some(
+        ({ i }) => edits()[i].mode === "Brief" && !edits()[i].rescue,
+      )
+    )
+      return "Raise the target to recover more.";
+    return score(2) === 5
+      ? "All five answers retained."
+      : "Select a lost answer to review a cut source.";
+  }
   function fix() {
     const i = index();
     if (edits()[i].mode === "Cut") edit(i, "Pin");
@@ -156,7 +257,7 @@ export function ContextSurgeon() {
               {(s, i) => <option value={i()}>{s.name}</option>}
             </For>
           </select>
-          <Button tone="primary" onClick={compact}>
+          <Button tone="primary" onClick={() => recover(true)}>
             Compact &amp; test
           </Button>
           <Button onClick={reset}>Reset</Button>
@@ -165,6 +266,40 @@ export function ContextSurgeon() {
       <p>
         {job().task} <span class="op-meta">Offline simulation</span>
       </p>
+      <div class="cs-recovery">
+        <div role="status">
+          <Show when={recovered()}>
+            <strong>{recovered()}</strong>
+          </Show>
+          <span>{hint()}</span>
+        </div>
+        <Row>
+          <label>
+            Recovery target
+            <select
+              value={tier()}
+              onChange={(e) => setTier(Number(e.currentTarget.value))}
+            >
+              <For each={["Tight", "Standard", "Roomy", "Full window"]}>
+                {(name, i) => (
+                  <option value={i()}>
+                    {name} · {format(targets()[i()])}
+                  </option>
+                )}
+              </For>
+            </select>
+          </label>
+          <Button
+            disabled={!retry().restored.length}
+            onClick={() => recover(false)}
+          >
+            Recover to target
+          </Button>
+          <Button disabled={!previous()} onClick={undo}>
+            {recovered() ? "Undo recovery" : "Undo"}
+          </Button>
+        </Row>
+      </div>
       <button
         type="button"
         class="cs-jump"
@@ -314,23 +449,14 @@ export function ContextSurgeon() {
             </Show>
           </section>
           <p class="op-help">
-            Auto shows the default summary. Each test looks for an exact answer
-            in its source excerpt. Counts and answers are simulated locally.
+            Auto uses the original sources and current target. Each test looks
+            for an exact answer in its source excerpt. Counts and answers are
+            simulated locally.
           </p>
         </section>
       </div>
       <div class="cs-line cs-foot">
         <span role="status">{message()}</span>
-        <Button
-          disabled={!previous()}
-          onClick={() => {
-            setEdits(previous()!);
-            setPrevious(undefined);
-            say("Last change undone.");
-          }}
-        >
-          Undo
-        </Button>
       </div>
     </section>
   );

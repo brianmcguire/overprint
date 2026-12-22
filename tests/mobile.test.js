@@ -548,6 +548,7 @@ mobile(
     const retained = page.locator(".cs-rule [role=status]");
     const count = page.locator(".cs-number strong").first();
     assert.equal(await count.innerText(), "94,216");
+    await page.getByLabel("Recovery target").selectOption("0");
     await button("Compact & test").tap();
     assert.equal(await count.innerText(), "16,648");
     assert.match(await retained.innerText(), /3 \/ 5/);
@@ -575,5 +576,61 @@ mobile(
     await button("Compact & test").tap();
     await button("Reset").tap();
     assert.match(await retained.innerText(), /5 \/ 5/);
+  },
+);
+
+mobile(
+  "Context Surgeon recovers corrections first and uses remaining room for failed checks",
+  async ({ go, page, button }) => {
+    await go("#context");
+    const budget = page.getByLabel("Recovery target");
+    const recover = button("Recover to target");
+    const retained = page.locator(".cs-rule [role=status]");
+    const count = page.locator(".cs-number strong").first();
+    const note = page.locator(".cs-recovery [role=status]");
+    const auto = page.locator(".cs-number").last().locator("span");
+    for (const [i, correction] of [
+      "staging only",
+      "50 copies",
+      "Friday",
+    ].entries()) {
+      await page.getByLabel("Scenario").selectOption(String(i));
+      assert.equal(await budget.inputValue(), "1");
+      await button("Compact & test").tap();
+      assert.match(await retained.innerText(), /4 \/ 5/);
+      assert.ok((await note.innerText()).includes(correction));
+      assert.ok(await recover.isDisabled());
+      if (!i) assert.equal(await count.innerText(), "16,655");
+      await button("Undo recovery").tap();
+      assert.match(await retained.innerText(), /3 \/ 5/);
+      assert.equal(await auto.innerText(), "80% auto");
+      await button("Compact & test").tap();
+      const before = await count.innerText();
+      await budget.selectOption("2");
+      assert.equal(await count.innerText(), before);
+      await recover.focus();
+      await page.keyboard.press("Enter");
+      assert.match(await retained.innerText(), /5 \/ 5/);
+      assert.equal(await auto.innerText(), "80% auto");
+      if (!i) assert.equal(await count.innerText(), "16,659");
+      await budget.selectOption("0");
+      assert.match(await note.innerText(), /over target/);
+      assert.equal(await auto.innerText(), "60% auto");
+      assert.match(await retained.innerText(), /5 \/ 5/);
+      await button("Undo recovery").tap();
+      assert.equal(await count.innerText(), before);
+      assert.ok(await recover.isDisabled());
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+      );
+    }
+    await button("Reset").tap();
+    await button("Cut").tap();
+    await button("Compact & test").tap();
+    await budget.selectOption("3");
+    assert.ok(await recover.isDisabled());
+    assert.match(await retained.innerText(), /4 \/ 5/);
   },
 );
