@@ -62,7 +62,10 @@ try {
     for (const issue of issues) errors.add(label + " " + issue);
   }
   async function snapshot(name, mono) {
-    const frame = name === "context-answer" ? page.locator(".cs-grid") : page;
+    const frame =
+      name === "context-answer" || name === "context-validation"
+        ? page.locator(".cs-grid")
+        : page;
     const bytes = await frame.screenshot({ animations: "disabled" });
     const { width, height, data } = PNG.sync.read(bytes);
     if (mono) {
@@ -173,6 +176,13 @@ try {
           await button("Make room · Full window").click();
           await button("Recover & retest").click();
           await audit(label + " answer recovery");
+          await button("Validate fresh question").click();
+          await page.mouse.move(0, 0);
+          await page
+            .locator(".cs-grid")
+            .evaluate((grid) => grid.scrollIntoView());
+          await audit(label + " fresh question");
+          await snapshot("context-validation", false);
           assert.match(
             await page.locator(".cs-follow").innerText(),
             /Retest passed/,

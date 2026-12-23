@@ -47,11 +47,13 @@ export function ContextSurgeon() {
   const [cell, setCell] = createSignal({ row: "0", column: 2 });
   const [previous, setPrevious] = createSignal<Edit[]>();
   const [tier, setTier] = createSignal(1);
+  const [revealed, setRevealed] = createSignal(false);
   const [rolledBack, setRolledBack] = createSignal(false);
   const [recovered, setRecovered] = createSignal("");
   const [message, say] = createSignal("Select a colour to inspect its source.");
   function reset() {
     setTier(1);
+    setRevealed(false);
     setRolledBack(false);
     setRecovered("");
     setEdits(initial());
@@ -243,14 +245,23 @@ export function ContextSurgeon() {
     setRecovered("");
     say("Last change undone.");
   }
+  function sourceText(i: number, column: number) {
+    const s = job().sources[i];
+    return column === 0
+      ? s.original
+      : column === 1
+        ? excerpt(i, auto()[i].mode, auto()[i].rescue)
+        : draft(i);
+  }
+  // No repair path reads this question. Once revealed, the same question
+  // can illustrate the cost of a different excerpt, without counting twice.
+  const validationPass = (column: number) =>
+    sourceText(documentIndex, column).includes(job().validation.answer);
+  const fullCost = () =>
+    job().counts[documentIndex] - briefCosts[documentIndex];
   function answer(i: number, column: number) {
     const s = job().sources[i];
-    const text =
-      column === 0
-        ? s.original
-        : column === 1
-          ? excerpt(i, auto()[i].mode, auto()[i].rescue)
-          : draft(i);
+    const text = sourceText(i, column);
     return text.includes(s.answer)
       ? s.answer
       : s.stale && text.includes(s.stale)
@@ -502,6 +513,59 @@ export function ContextSurgeon() {
               </small>
             </Show>
           </section>
+          <Show when={selected() === documentIndex && hasClosing()}>
+            <section
+              class="cs-detail cs-validation"
+              data-lost={revealed() && !validationPass(2)}
+            >
+              <div class="cs-line">
+                <strong>Fresh question</strong>
+                <span class="op-meta" role="status">
+                  {revealed()
+                    ? validationPass(2)
+                      ? "1 / 1 retained"
+                      : "0 / 1 retained"
+                    : "Untested"}
+                </span>
+              </div>
+              <small>
+                This fact was held out of recovery. It has its own score.
+              </small>
+              <Show
+                when={revealed()}
+                fallback={
+                  <Button onClick={() => setRevealed(true)}>
+                    Validate fresh question
+                  </Button>
+                }
+              >
+                <p>{job().validation.question}</p>
+                <div class="cs-answers">
+                  <For each={columns}>
+                    {(name, j) => (
+                      <div data-selected={j() === 2}>
+                        <small>{name}</small>
+                        <strong>
+                          {validationPass(j())
+                            ? job().validation.answer
+                            : "Missing"}
+                        </strong>
+                      </div>
+                    )}
+                  </For>
+                </div>
+                <p>
+                  Compared with Brief · Closing passage +{closingCost()} tokens
+                  · Full document +{format(fullCost())} tokens
+                </p>
+                <small>
+                  {current().mode === "Closing"
+                    ? "Choose Full above to compare the same question with the entire document."
+                    : "The full document includes the reference. Replaying a revealed question adds no new evidence."}
+                </small>
+              </Show>
+            </section>
+          </Show>
           <details>
             <summary>Exact token breakdown</summary>
             <ContextMeter

@@ -735,6 +735,30 @@ mobile(
       assert.ok((await tokens()) > before);
       assert.match(await follow.innerText(), /Answer retention · 2 \/ 2/);
       assert.match(await follow.innerText(), /Retest passed/);
+      const repaired = await tokens();
+      const panel = page.locator(".cs-validation");
+      const reference = ["§4", "south entrance", "equipment failure"][i];
+      assert.ok(!(await panel.innerText()).includes(reference));
+      await button("Validate fresh question").tap();
+      assert.equal(await tokens(), repaired);
+      assert.match(await panel.innerText(), /0 \/ 1 retained/i);
+      assert.ok((await panel.innerText()).includes(reference));
+      assert.match(await score(), /5 \/ 5/);
+      assert.match(await follow.innerText(), /Answer retention · 2 \/ 2/);
+      await button("Full").focus();
+      await page.keyboard.press("Enter");
+      assert.match(await panel.innerText(), /1 \/ 1 retained/i);
+      assert.ok((await tokens()) > repaired);
+      assert.equal(
+        (await panel.locator(".cs-answers strong").allTextContents()).join("|"),
+        [reference, "Missing", reference].join("|"),
+      );
+      await button("Undo").tap();
+      assert.equal(await tokens(), repaired);
+      assert.match(await panel.innerText(), /0 \/ 1 retained/i);
+      await button("Brief").tap();
+      assert.equal(await panel.count(), 0);
+      await button("Recover & retest").tap();
       assert.ok(
         (await page.locator(".cs-detail p").first().innerText()).includes(line),
       );
