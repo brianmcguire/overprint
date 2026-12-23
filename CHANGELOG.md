@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Add Context Surgeon to the showcase. Inspect a simulated context window, recover corrections within a token target and test which answers survive across three scenarios.
-
+- Import the React and Vue entries during server rendering. Surface and Button render on the server, and each data view mounts in the browser after hydration. Previously any import from either entry failed in Node with a client-only API error. Data views now mount when their module resolves. Wait for the element instead of querying it synchronously after the first render.
 - Show the Components heading and navigation while examples load. Keep those links usable if the gallery download fails.
 - Precompress preview text with Brotli during the build. Browsers can still request gzip or uncompressed text and fonts keep their original bytes.
 - Fetch the gallery module immediately on direct Components links, without downloading it on other pages.

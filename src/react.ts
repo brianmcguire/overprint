@@ -1,3 +1,4 @@
+"use client";
 import {
   createElement,
   useLayoutEffect,
@@ -7,8 +8,11 @@ import {
   type ButtonHTMLAttributes,
 } from "react";
 import type { Component } from "solid-js";
-import * as views from "./solid.js";
 import { mount, surfaceProps, type SurfaceProps } from "./interop.js";
+
+// Solid DOM templates cannot be created on a server. Load the views only when
+// a host element mounts so server renderers can import this entry.
+const views = () => import("./solid.js");
 
 export function Surface(
   p: SurfaceProps & { children?: ReactNode },
@@ -42,25 +46,40 @@ export function Button({
     children,
   );
 }
-function adapt<P extends object>(view: Component<P>) {
+function adapt<P extends object>(load: () => Promise<Component<P>>) {
   return function OverprintView(props: P): ReactElement {
     const host = useRef<HTMLDivElement>(null);
     const client = useRef<ReturnType<typeof mount<P>> | null>(null);
+    const latest = useRef(props);
     useLayoutEffect(() => {
-      if (client.current) client.current.update(props);
-      else client.current = mount(host.current!, view, props);
+      latest.current = props;
+      client.current?.update(props);
     });
-    useLayoutEffect(
-      () => () => {
+    useLayoutEffect(() => {
+      let live = true;
+      // Strict Mode unmounts once before the module resolves. Mount only the
+      // surviving instance, with the props from its most recent render.
+      load().then((view) => {
+        if (live) client.current = mount(host.current!, view, latest.current);
+      });
+      return () => {
+        live = false;
         client.current?.dispose();
         client.current = null;
-      },
-      [],
-    );
+      };
+    }, []);
     return createElement("div", { ref: host });
   };
 }
-export const NetworkGraph = /* @__PURE__ */ adapt(views.NetworkGraph);
-export const TraceWaterfall = /* @__PURE__ */ adapt(views.TraceWaterfall);
-export const ContextMeter = /* @__PURE__ */ adapt(views.ContextMeter);
-export const EvalMatrix = /* @__PURE__ */ adapt(views.EvalMatrix);
+export const NetworkGraph = /* @__PURE__ */ adapt(() =>
+  views().then((m) => m.NetworkGraph),
+);
+export const TraceWaterfall = /* @__PURE__ */ adapt(() =>
+  views().then((m) => m.TraceWaterfall),
+);
+export const ContextMeter = /* @__PURE__ */ adapt(() =>
+  views().then((m) => m.ContextMeter),
+);
+export const EvalMatrix = /* @__PURE__ */ adapt(() =>
+  views().then((m) => m.EvalMatrix),
+);
