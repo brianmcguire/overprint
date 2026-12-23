@@ -3,6 +3,10 @@
 ## Unreleased
 
 - Add Context Surgeon to the showcase. Inspect a simulated context window, match source lines to a task and compare a suggested token budget with automatic and check-assisted recovery.
+- Open Conversation in Components to try Press console, a synthetic preflight desk linking a four-step graph, timeline, token budget, evaluation matrix, tool retry, cancellation and operator approval.
+- Expose ChatTranscript, ChatComposer, ToolCall and ApprovalPrompt in the React 19, Vue 3.5 and Svelte 5 entries alongside complete agent console examples.
+- Track React and Vue host props per key so selection changes and parent renders keep unchanged graph and trace memos cached.
+- Add the Svelte 5 entry point (`@vincentkoc/overprint/svelte`) with native Surface and Button components plus SSR-safe NetworkGraph, TraceWaterfall, ContextMeter and EvalMatrix data views. Install Svelte 5 (`>=5.16`) and Solid 1.9 to use it.
 - Import the React and Vue entries during server rendering. Surface and Button render on the server, and each data view mounts in the browser after hydration. Previously any import from either entry failed in Node with a client-only API error. Data views now mount when their module resolves. Wait for the element instead of querying it synchronously after the first render.
 - Show the Components heading and navigation while examples load. Keep those links usable if the gallery download fails.
 - Precompress preview text with Brotli during the build. Browsers can still request gzip or uncompressed text and fonts keep their original bytes.

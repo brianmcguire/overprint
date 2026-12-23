@@ -29,7 +29,7 @@ try {
       /^(README.md|package.json|NOTICE.md|skills\/overprint\/SKILL.md|docs\/guide.md|src\/tokens.json|src\/compiler\/[\w.-]+|dist\/library\/[\w.-]+)$/,
     );
   }
-  for (const path of ["./react", "./vue"]) {
+  for (const path of ["./react", "./vue", "./svelte"]) {
     for (const target of Object.values(manifest.exports[path]))
       assert.ok(
         archive.files.some((file) => file.path === target.slice(2)),
@@ -56,7 +56,7 @@ try {
     "--prefer-offline",
     "./" + archive.filename,
     "solid-js@" + version,
-    ...["react", "react-dom", "@types/react", "vue"].map(
+    ...["react", "react-dom", "@types/react", "vue", "svelte"].map(
       (name) => name + "@" + manifest.devDependencies[name],
     ),
   ]);
@@ -89,6 +89,68 @@ try {
     await writeFile(join(root, file), await readFile("site/hosts/" + file));
     modules.push(file);
   }
+  await writeFile(
+    join(root, "svelte.ts"),
+    [
+      'import type { ComponentProps } from "svelte";',
+      "import {",
+      "  Surface,",
+      "  Button,",
+      "  NetworkGraph,",
+      "  TraceWaterfall,",
+      "  ContextMeter,",
+      "  EvalMatrix,",
+      "  ChatTranscript,",
+      "  ChatComposer,",
+      "  ToolCall,",
+      "  ApprovalPrompt,",
+      '} from "@vincentkoc/overprint/svelte";',
+      'export const surface: ComponentProps<typeof Surface> = { theme: "overprint-mono" };',
+      'export const button: ComponentProps<typeof Button> = { tone: "primary", pending: false, onclick: () => {} };',
+      "export const graph: ComponentProps<typeof NetworkGraph> = {",
+      '  label: "Flow",',
+      '  nodes: [{ id: "a", label: "Read" }],',
+      "  edges: [],",
+      '  value: "a",',
+      "  onChange: () => {},",
+      "};",
+      "export const trace: ComponentProps<typeof TraceWaterfall> = {",
+      '  label: "Time",',
+      '  spans: [{ id: "a", label: "Read", start: 0, duration: 12 }],',
+      '  value: "a",',
+      "  onChange: () => {},",
+      "};",
+      "export const meter: ComponentProps<typeof ContextMeter> = {",
+      '  label: "Budget",',
+      "  limit: 100,",
+      '  sections: [{ label: "Output", tokens: 20 }],',
+      "};",
+      "export const matrix: ComponentProps<typeof EvalMatrix> = {",
+      '  label: "Scores",',
+      '  columns: ["Pass"],',
+      '  rows: [{ id: "a", label: "Case", scores: [1] }],',
+      "};",
+      "export const chat: ComponentProps<typeof ChatTranscript> = {",
+      '  label: "Log",',
+      '  messages: [{ role: "agent", author: "Quarto", text: "Ready" }],',
+      "};",
+      "export const composer: ComponentProps<typeof ChatComposer> = {",
+      '  label: "Command",',
+      "  onSend: () => {},",
+      "};",
+      "export const tool: ComponentProps<typeof ToolCall> = {",
+      '  name: "Read folio",',
+      '  state: "done",',
+      '  input: "{}",',
+      "};",
+      "export const approval: ComponentProps<typeof ApprovalPrompt> = {",
+      '  label: "Lock Press B?",',
+      '  detail: "180 sheets",',
+      "  onDecide: () => {},",
+      "};",
+    ].join("\n"),
+  );
+  modules.push("svelte.ts");
   await writeFile(
     join(root, "tsconfig.json"),
     JSON.stringify({
@@ -162,7 +224,7 @@ try {
   console.log(
     "Installed private tarball, checked",
     display.length,
-    "Solid examples plus both typed host guides and rendered linked Solid controls in Chromium",
+    "Solid examples plus all three typed host guides and rendered linked Solid controls in Chromium",
     archive.files.length,
     "files",
   );

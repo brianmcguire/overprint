@@ -8,6 +8,17 @@ import {
 } from "vue";
 import type { Component } from "solid-js";
 import { mount, surfaceProps, type SurfaceProps } from "./interop.js";
+export type { SurfaceProps };
+export type {
+  ChatMessage,
+  Decision,
+  EvalRow,
+  GraphEdge,
+  GraphNode,
+  TokenSection,
+  ToolState,
+  TraceSpan,
+} from "./solid.js";
 
 // Solid DOM templates cannot be created on a server. Load the views only when
 // a host element mounts so server renderers can import this entry.
@@ -81,4 +92,20 @@ export const ContextMeter = /* @__PURE__ */ adapt(
 export const EvalMatrix = /* @__PURE__ */ adapt(
   () => views().then((m) => m.EvalMatrix),
   ["label", "rows", "columns", "value", "onChange"],
+);
+export const ChatTranscript = /* @__PURE__ */ adapt(
+  () => views().then((m) => m.ChatTranscript),
+  ["label", "messages", "pending"],
+);
+export const ChatComposer = /* @__PURE__ */ adapt(
+  () => views().then((m) => m.ChatComposer),
+  ["label", "placeholder", "suggestions", "onSend", "pending", "onStop"],
+);
+export const ToolCall = /* @__PURE__ */ adapt(
+  () => views().then((m) => m.ToolCall),
+  ["name", "state", "input", "output", "onRetry"],
+);
+export const ApprovalPrompt = /* @__PURE__ */ adapt(
+  () => views().then((m) => m.ApprovalPrompt),
+  ["label", "detail", "decision", "pending", "onDecide"],
 );

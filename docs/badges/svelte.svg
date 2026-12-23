@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="84" height="24" role="img" aria-label="Svelte 5">
+  <rect width="84" height="24" fill="#201929"/>
+  <rect x="54" width="30" height="24" fill="#ff8f6b"/>
+  <g font-family="Verdana, sans-serif" font-size="12" font-weight="bold" text-anchor="middle">
+    <text x="27" y="16" fill="white">Svelte</text>
+    <text x="69" y="16" fill="#17121e">5</text>
+  </g>
+</svg>

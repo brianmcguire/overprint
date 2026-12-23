@@ -4,11 +4,11 @@
 
 Создавайте насыщенные данными интерфейсы с типографикой печатной мастерской.
 
-[![Solid 1.9.x](../../docs/badges/solid.svg)](../../docs/guide.md#choose-your-entry-point) [![React 19](../../docs/badges/react.svg)](../../site/hosts/react.ts) [![Vue 3.5](../../docs/badges/vue.svg)](../../site/hosts/vue.ts) [![Node.js 22.15+](../../docs/badges/node.svg)](../../package.json) [![Лицензия MIT](../../docs/badges/license.svg)](../../LICENSE-MIT) [![GitHub Sponsors](../../docs/badges/sponsor.svg)](https://github.com/sponsors/vincentkoc)
+[![Solid 1.9.x](../../docs/badges/solid.svg)](../../docs/guide.md#choose-your-entry-point) [![React 19](../../docs/badges/react.svg)](../../site/hosts/react.ts) [![Vue 3.5](../../docs/badges/vue.svg)](../../site/hosts/vue.ts) [![Svelte 5](../../docs/badges/svelte.svg)](../../site/hosts/svelte.svelte) [![Node.js 22.15+](../../docs/badges/node.svg)](../../package.json) [![Лицензия MIT](../../docs/badges/license.svg)](../../LICENSE-MIT) [![GitHub Sponsors](../../docs/badges/sponsor.svg)](https://github.com/sponsors/vincentkoc)
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · **Русский**
 
-Overprint можно использовать с обычными HTML и CSS. Для SolidJS доступны все 52 компонента, а для React и Vue — по шесть через соответствующий адаптер. Заголовки набраны шрифтом Geist, а благодаря Geist Mono цифры в столбцах стоят ровно друг под другом. Используйте одни и те же шкалы размеров шрифта и отступов для каталога плакатов, очереди печати и трассировки параллельных вызовов инструментов. Тему **Night** можно включить для одной панели, не меняя оформления остальной страницы.
+Overprint можно использовать с обычными HTML и CSS. Для SolidJS доступны все 52 компонента, а для React, Vue и Svelte — по десять через соответствующий адаптер. Заголовки набраны шрифтом Geist, а благодаря Geist Mono цифры в столбцах стоят ровно друг под другом. Используйте одни и те же шкалы размеров шрифта и отступов для каталога плакатов, очереди печати и трассировки параллельных вызовов инструментов. Тему **Night** можно включить для одной панели, не меняя оформления остальной страницы.
 
 [Руководство по интеграции](../../docs/guide.md) · [Каталог компонентов](../../src/catalog.json) · [Концепция дизайна](../../docs/spec.md) · [История изменений](../../CHANGELOG.md)
 
@@ -71,10 +71,11 @@ export function Proofs() {
 }
 ```
 
-**React и Vue.** Установите пакет из того же архива и среду выполнения Solid. Импортируйте CSS один раз. Оба адаптера предоставляют шесть компонентов: `Surface`, `Button`, `NetworkGraph`, `TraceWaterfall`, `ContextMeter` и `EvalMatrix`.
+**React, Vue и Svelte.** Установите пакет из того же архива и среду выполнения Solid. Импортируйте CSS один раз. Все три адаптера предоставляют десять компонентов: `Surface`, `Button`, `NetworkGraph`, `TraceWaterfall`, `ContextMeter`, `EvalMatrix`, `ChatTranscript`, `ChatComposer`, `ToolCall` и `ApprovalPrompt`.
 
 - [React 19 и React DOM 19](../../site/hosts/react.ts): `@vincentkoc/overprint/react`
 - [Vue 3.5](../../site/hosts/vue.ts): `@vincentkoc/overprint/vue`
+- [Svelte 5](../../site/hosts/svelte.svelte): `@vincentkoc/overprint/svelte`
 
 В руководстве описаны [компиляторы токенов и TSX](../../docs/guide.md#choose-your-entry-point), [плагин для Figma](../../docs/guide.md#design-tools) и [локальный поиск компонентов через MCP](../../docs/guide.md#agent-tools).
 

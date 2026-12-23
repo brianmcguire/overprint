@@ -4,11 +4,11 @@
 
 Gestalte datenreiche Benutzeroberflächen mit der Typografie einer Druckwerkstatt.
 
-[![Solid 1.9.x](../../docs/badges/solid.svg)](../../docs/guide.md#choose-your-entry-point) [![React 19](../../docs/badges/react.svg)](../../site/hosts/react.ts) [![Vue 3.5](../../docs/badges/vue.svg)](../../site/hosts/vue.ts) [![Node.js 22.15+](../../docs/badges/node.svg)](../../package.json) [![MIT-Lizenz](../../docs/badges/license.svg)](../../LICENSE-MIT) [![GitHub Sponsors](../../docs/badges/sponsor.svg)](https://github.com/sponsors/vincentkoc)
+[![Solid 1.9.x](../../docs/badges/solid.svg)](../../docs/guide.md#choose-your-entry-point) [![React 19](../../docs/badges/react.svg)](../../site/hosts/react.ts) [![Vue 3.5](../../docs/badges/vue.svg)](../../site/hosts/vue.ts) [![Svelte 5](../../docs/badges/svelte.svg)](../../site/hosts/svelte.svelte) [![Node.js 22.15+](../../docs/badges/node.svg)](../../package.json) [![MIT-Lizenz](../../docs/badges/license.svg)](../../LICENSE-MIT) [![GitHub Sponsors](../../docs/badges/sponsor.svg)](https://github.com/sponsors/vincentkoc)
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · **Deutsch** · [Русский](README.ru.md)
 
-Nutze Overprint mit reinem HTML und CSS, allen 52 SolidJS-Komponenten oder den jeweils sechs Komponenten der Adapter für React und Vue. Überschriften sind in Geist gesetzt. Geist Mono sorgt dafür, dass die Ziffern bündig untereinanderstehen. Für einen Plakatkatalog, eine Druckwarteschlange oder die Ablaufansicht paralleler Tool-Aufrufe kannst du dieselben Abstufungen für Schriftgrößen und Abstände verwenden. Du kannst auch ein einzelnes Panel auf **Night** umstellen, ohne den Rest der Seite zu verändern.
+Nutze Overprint mit reinem HTML und CSS, allen 52 SolidJS-Komponenten oder den jeweils zehn Komponenten der Adapter für React, Vue und Svelte. Überschriften sind in Geist gesetzt. Geist Mono sorgt dafür, dass die Ziffern bündig untereinanderstehen. Für einen Plakatkatalog, eine Druckwarteschlange oder die Ablaufansicht paralleler Tool-Aufrufe kannst du dieselben Abstufungen für Schriftgrößen und Abstände verwenden. Du kannst auch ein einzelnes Panel auf **Night** umstellen, ohne den Rest der Seite zu verändern.
 
 [Integrationsleitfaden](../../docs/guide.md) · [Komponentenkatalog](../../src/catalog.json) · [Designkonzept](../../docs/spec.md) · [Änderungen](../../CHANGELOG.md)
 
@@ -71,10 +71,11 @@ export function Proofs() {
 }
 ```
 
-**React und Vue.** Installiere dasselbe Archiv und die Solid-Laufzeitumgebung. Importiere das CSS einmal. Beide Adapter stellen sechs Komponenten bereit: `Surface`, `Button`, `NetworkGraph`, `TraceWaterfall`, `ContextMeter` und `EvalMatrix`.
+**React, Vue und Svelte.** Installiere dasselbe Archiv und die Solid-Laufzeitumgebung. Importiere das CSS einmal. Alle drei Adapter stellen zehn Komponenten bereit: `Surface`, `Button`, `NetworkGraph`, `TraceWaterfall`, `ContextMeter`, `EvalMatrix`, `ChatTranscript`, `ChatComposer`, `ToolCall` und `ApprovalPrompt`.
 
 - [React 19 und React DOM 19](../../site/hosts/react.ts): `@vincentkoc/overprint/react`
 - [Vue 3.5](../../site/hosts/vue.ts): `@vincentkoc/overprint/vue`
+- [Svelte 5](../../site/hosts/svelte.svelte): `@vincentkoc/overprint/svelte`
 
 Im Leitfaden findest du Informationen zu den [Compilern für Tokens und TSX](../../docs/guide.md#choose-your-entry-point), zum [Figma-Plugin](../../docs/guide.md#design-tools) und zur [lokalen Komponentensuche über MCP](../../docs/guide.md#agent-tools).
 

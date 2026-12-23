@@ -4,7 +4,7 @@
 
 - **Native HTML.** Use the styles in `dist/library/overprint.css`. See [the working specimen](../site/native.html). No JavaScript is required for CSS, layout, native input or disclosure behavior.
 - **Solid.** Import from `@vincentkoc/overprint/solid` in a browser application. Supply Solid 1.9 or newer in the 1.x line. The library is already compiled for the DOM. Your bundler still compiles your own JSX. The Solid entry runs in the browser only. Server rendering and hydration of Solid views are outside this version.
-- **React or Vue.** Import `@vincentkoc/overprint/css` once, then import from the `/react` or `/vue` entry. Use React and React DOM 19 or Vue 3.5, plus Solid 1.9 in either case. Each adapter includes native Surface and Button controls, plus NetworkGraph, TraceWaterfall, ContextMeter and EvalMatrix. Both entries load during server rendering, including Next.js and Nuxt. Surface and Button render on the server. Each data view renders an empty container there and mounts in the browser once its module loads, so the server markup hydrates without a mismatch. The React entry is marked `"use client"`. Replace props and arrays when data changes. In Vue, use `@change` for selection. In React, pass `onChange`. The preview Guide has complete TypeScript examples.
+- **React, Vue or Svelte.** Import `@vincentkoc/overprint/css` once, then import from `/react`, `/vue` or `/svelte`. Use React and React DOM 19, Vue 3.5 or Svelte 5 (`>=5.16`), plus Solid 1.9 in each case. Each adapter includes native Surface and Button controls, plus NetworkGraph, TraceWaterfall, ContextMeter, EvalMatrix, ChatTranscript, ChatComposer, ToolCall and ApprovalPrompt. All three entries load during server rendering, including Next.js, Nuxt and SvelteKit. Surface and Button render on the server. Each data or conversation view renders an empty container there and mounts in the browser once its module loads, so the server markup hydrates without a mismatch. The React entry is marked `"use client"`. The Svelte entry exposes raw `.svelte` sources under the `svelte` export condition for Vite and SvelteKit alongside precompiled browser and server modules. Replace props and arrays when data changes. In Vue, use `@change`, `@send`, `@stop`, `@retry` and `@decide`. In React and Svelte, pass `onChange`, `onSend`, `onStop`, `onRetry` and `onDecide` (and standard `onclick` on Svelte Button). The preview Guide has complete agent console examples for all three hosts.
 - **Local compiler.** Use the command below for an individual TSX module. Output is JavaScript with ESM imports. A bundler resolves them. Typecheck separately with TypeScript, JSX preserve and Solid as the JSX import source.
 
 ```sh
@@ -81,7 +81,7 @@ Existing tables, directed graphs and ungrouped commands keep their current APIs.
 
 Open `?theme=night#proof` or use the command palette to find **Proof room**. Choose 14 or 28 days. Drag across Daily run, or focus it and use the arrow keys, Home and End. **Share** rescales each complete column to 100%. The legend highlights one series without changing totals. The ranked list and the date beside the composer follow the selected day. The intervals cover the full period.
 
-These seven components are available through the Solid entry point. Open `?group=charts#components` or `?group=conversation#components` to try each one and copy its source.
+All seven components are available through the Solid entry point, and the four conversation components are also exported by `/react`, `/vue` and `/svelte`. Open `?group=conversation#components` to try **Press console** alongside the individual examples and switch **Source** between Solid, React, Vue and Svelte, or open `?group=charts#components` for the chart modules.
 
 | Component | Host contract |
 | --- | --- |
@@ -163,7 +163,7 @@ The [skill](../skills/overprint/SKILL.md) is opt-in. Use the installed `overprin
 
 ## Migration
 
-From 0.1, remove overrides that depended on rounded controls. The radius scale is still available as a token. Busy buttons keep their visible label, so select them by name and check `aria-busy` for progress. Checkbox and Switch reflect the controlled value when changes are deferred or rejected. Update that value when accepting a change. Use the new adapters only for the six listed components.
+From 0.1, remove overrides that depended on rounded controls. The radius scale is still available as a token. Busy buttons keep their visible label, so select them by name and check `aria-busy` for progress. Checkbox and Switch reflect the controlled value when changes are deferred or rejected. Update that value when accepting a change. Use the React, Vue and Svelte adapters for the ten listed components.
 
 Existing Chart calls still accept `label`, `unit` and `points`. Values now appear in an expandable table. Replace selectors that depend on the old ordered list. The chart adds a keyboard stop for inspecting a sample with the arrow keys. If your app already binds ⌘K or Ctrl+K, connect that handler to one controlled CommandPalette. The component registers no global shortcut.
 

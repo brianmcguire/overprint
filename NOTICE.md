@@ -36,7 +36,7 @@ Copyright 2024 The Geist Project Authors ([Geist](https://github.com/vercel/geis
 
 ### SolidJS · MIT
 
-The local gallery bundles the SolidJS browser runtime. Retain the following notice with copies of that bundle. The library itself uses the host’s Solid runtime. React and Vue are also supplied by the host, not bundled in the adapters.
+The local gallery bundles the SolidJS browser runtime. Retain the following notice with copies of that bundle. The library itself uses the host’s Solid runtime. React, Vue and Svelte are also supplied by the host, not bundled in the adapters.
 
 ```text
 MIT License

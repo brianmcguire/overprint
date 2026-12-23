@@ -13,7 +13,8 @@ async function dataPage(t) {
       import { render } from 'solid-js/web';
       import { createComponent, createSignal } from 'solid-js';
       import { Heatmap, TraceWaterfall, NetworkGraph, ChatTranscript } from '@vincentkoc/overprint/solid';
-      window.ui = {render, createComponent, createSignal, Heatmap, TraceWaterfall, NetworkGraph, ChatTranscript};
+      import { mount } from './dist/library/interop.js';
+      window.ui = {mount, render, createComponent, createSignal, Heatmap, TraceWaterfall, NetworkGraph, ChatTranscript};
     `,
       resolveDir: process.cwd(),
     },
@@ -185,4 +186,66 @@ test("chat follows new messages without pulling a reader away from older replies
   assert.equal(await log.evaluate((el) => el.scrollTop), 0);
   await page.evaluate(() => window.appendMessage("user"));
   await atEnd();
+});
+
+test("interop updates only changed host props without revisiting graph or trace inputs", async (t) => {
+  const page = await dataPage(t);
+  const result = await page.evaluate(() => {
+    const { mount, NetworkGraph, TraceWaterfall } = window.ui;
+    let nodeReads = 0,
+      spanReads = 0;
+    const nodes = ["a", "b", "c"].map((id, i) => ({
+      get id() {
+        if (i === 2) nodeReads++;
+        return id;
+      },
+      label: id,
+    }));
+    const edges = [
+      { from: "a", to: "b" },
+      { from: "b", to: "c" },
+    ];
+    const spans = ["a", "b", "c"].map((id, i) => ({
+      get id() {
+        spanReads++;
+        return id;
+      },
+      label: id,
+      start: i * 10,
+      duration: 10,
+    }));
+    const netHost = document.body.appendChild(document.createElement("div"));
+    const traceHost = document.body.appendChild(document.createElement("div"));
+    const net = mount(netHost, NetworkGraph, {
+      label: "Flow",
+      nodes,
+      edges,
+      value: "a",
+    });
+    const trace = mount(traceHost, TraceWaterfall, {
+      label: "Time",
+      spans,
+      value: "b",
+      elapsed: 10,
+    });
+    nodeReads = 0;
+    spanReads = 0;
+    // Changing selection or re-rendering with identical props keeps graph memos cached.
+    net.update({ label: "Flow", nodes, edges, value: "b" });
+    net.update({ label: "Flow", nodes, edges, value: "b" });
+    // Re-rendering with unchanged props skips span memos; omitting value resets selection.
+    trace.update({ label: "Time", spans, value: "b", elapsed: 10 });
+    const afterRender = spanReads;
+    trace.update({ label: "Time", spans, elapsed: 25 });
+    const pressed = [
+      netHost.querySelector("[aria-pressed=true] b")?.textContent,
+      traceHost.querySelector("[aria-pressed=true] span")?.textContent,
+    ];
+    net.dispose();
+    trace.dispose();
+    return { nodeReads, afterRender, pressed };
+  });
+  assert.deepEqual(result.pressed, ["b", "a"]);
+  assert.equal(result.nodeReads, 0);
+  assert.equal(result.afterRender, 0);
 });

@@ -1,5 +1,6 @@
 import { mkdir, copyFile, readFile, writeFile, chmod } from "node:fs/promises";
 import { build, transform } from "esbuild";
+import { compile as compileSvelte } from "svelte/compiler";
 import { execFileSync } from "node:child_process";
 import { bundleLibrary } from "./solid.js";
 import { compileTokens } from "../src/compiler/index.js";
@@ -52,6 +53,59 @@ await build({
   platform: "browser",
   outdir: dir,
 });
+const svelteComponents = [
+  ["Surface", "svelte-surface.svelte"],
+  ["Button", "svelte-button.svelte"],
+  ["View", "svelte-view.svelte"],
+  ["NetworkGraph", "svelte-network-graph.svelte"],
+  ["TraceWaterfall", "svelte-trace-waterfall.svelte"],
+  ["ContextMeter", "svelte-context-meter.svelte"],
+  ["EvalMatrix", "svelte-eval-matrix.svelte"],
+  ["ChatTranscript", "svelte-chat-transcript.svelte"],
+  ["ChatComposer", "svelte-chat-composer.svelte"],
+  ["ToolCall", "svelte-tool-call.svelte"],
+  ["ApprovalPrompt", "svelte-approval-prompt.svelte"],
+];
+for (const [srcName, outName] of svelteComponents) {
+  await copyFile("src/svelte/" + srcName + ".svelte", dir + outName);
+}
+await writeFile(
+  dir + "svelte-source.js",
+  svelteComponents
+    .filter(([name]) => name !== "View")
+    .map(
+      ([name, file]) =>
+        "export { default as " + name + ' } from "./' + file + '";',
+    )
+    .join("\n") + "\n",
+);
+const sveltePlugin = (generate) => ({
+  name: "svelte-" + generate,
+  setup(b) {
+    b.onLoad({ filter: /\.svelte$/ }, async (args) => ({
+      contents: compileSvelte(await readFile(args.path, "utf8"), {
+        filename: args.path,
+        generate,
+      }).js.code,
+      loader: "js",
+    }));
+  },
+});
+for (const [generate, outfile, platform] of [
+  ["client", dir + "svelte.js", "browser"],
+  ["server", dir + "svelte-server.js", "node"],
+]) {
+  await build({
+    entryPoints: [dir + "svelte-source.js"],
+    outfile,
+    bundle: true,
+    format: "esm",
+    platform,
+    external: ["svelte", "./interop.js", "./solid.js"],
+    plugins: [sveltePlugin(generate)],
+  });
+}
+
 await build({
   entryPoints: ["design/plugin.ts"],
   outfile: "dist/design/plugin.js",

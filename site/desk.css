@@ -1314,3 +1314,28 @@
   margin-top: 0;
   margin-bottom: 6px;
 }
+
+.press-console {
+  display: grid;
+  gap: var(--op-flow);
+  min-width: 0;
+}
+.press-console > .bar {
+  flex-wrap: wrap;
+}
+.press-console-grid,
+.press-console-metrics {
+  display: grid;
+  gap: var(--op-grid-gap);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: start;
+}
+.press-console-metrics {
+  gap: var(--op-flow);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+@media (max-width: 1080px) {
+  .press-console-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

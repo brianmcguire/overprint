@@ -395,7 +395,7 @@ try {
   assert.equal(await net.locator(".op-node").count(), 4);
   const snippet = page.locator('[data-name="NetworkGraph"] .kit-code');
   await snippet.locator("summary").click();
-  for (const host of ["React", "Vue", "Solid"]) {
+  for (const host of ["React", "Vue", "Svelte", "Solid"]) {
     await snippet.getByRole("button", { name: host, exact: true }).click();
     assert.ok(
       (await snippet.locator("code").textContent()).includes(

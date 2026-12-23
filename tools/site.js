@@ -11,6 +11,7 @@ const snippets = {
   ...Object.fromEntries(rows.map(({ name }, i) => [name, display[i]])),
   React: await readFile("site/hosts/react.ts", "utf8"),
   Vue: await readFile("site/hosts/vue.ts", "utf8"),
+  Svelte: await readFile("site/hosts/svelte.svelte", "utf8"),
 };
 await writeFile(
   "dist/sources.js",

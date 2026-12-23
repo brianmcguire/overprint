@@ -10,6 +10,7 @@ import {
   setQuery,
 } from "./catalogue-state";
 import { Source } from "./source";
+import { PressConsole } from "./press-console";
 import { RecordClub } from "./record-club";
 export default function Catalogue() {
   const visible = createMemo(() => {
@@ -59,6 +60,9 @@ export default function Catalogue() {
           )}
         </For>
       </div>
+      <Show when={group() === "Conversation" && !query()}>
+        <PressConsole />
+      </Show>
       <Show when={group() === "Workspace" && !query()}>
         <RecordClub />
       </Show>
@@ -81,7 +85,10 @@ export default function Catalogue() {
                 <h2>{c.name}</h2>
                 <p>{usage[c.i]}</p>
               </div>
-              <Source name={c.name} hosts={c.group === "AI tools"} />
+              <Source
+                name={c.name}
+                hosts={c.group === "AI tools" || c.group === "Conversation"}
+              />
               <Panel>
                 <Demo />
               </Panel>

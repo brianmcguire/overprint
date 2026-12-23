@@ -4,11 +4,11 @@
 
 인쇄 공방의 타이포그래피로 풍부한 데이터를 담은 인터페이스를 만들어 보세요.
 
-[![Solid 1.9.x](../../docs/badges/solid.svg)](../../docs/guide.md#choose-your-entry-point) [![React 19](../../docs/badges/react.svg)](../../site/hosts/react.ts) [![Vue 3.5](../../docs/badges/vue.svg)](../../site/hosts/vue.ts) [![Node.js 22.15+](../../docs/badges/node.svg)](../../package.json) [![MIT 라이선스](../../docs/badges/license.svg)](../../LICENSE-MIT) [![GitHub Sponsors](../../docs/badges/sponsor.svg)](https://github.com/sponsors/vincentkoc)
+[![Solid 1.9.x](../../docs/badges/solid.svg)](../../docs/guide.md#choose-your-entry-point) [![React 19](../../docs/badges/react.svg)](../../site/hosts/react.ts) [![Vue 3.5](../../docs/badges/vue.svg)](../../site/hosts/vue.ts) [![Svelte 5](../../docs/badges/svelte.svg)](../../site/hosts/svelte.svelte) [![Node.js 22.15+](../../docs/badges/node.svg)](../../package.json) [![MIT 라이선스](../../docs/badges/license.svg)](../../LICENSE-MIT) [![GitHub Sponsors](../../docs/badges/sponsor.svg)](https://github.com/sponsors/vincentkoc)
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md)
 
-Overprint는 HTML과 CSS만으로도 사용할 수 있습니다. SolidJS에서는 52개 컴포넌트를 모두 사용할 수 있고, React와 Vue 어댑터는 각각 6개를 제공합니다. 제목에는 Geist를 쓰고 숫자는 Geist Mono로 자릿수를 맞춥니다. 포스터 카탈로그부터 인쇄 대기열, 병렬 도구 호출 추적 화면까지 같은 글자 크기와 간격 기준을 적용할 수 있습니다. 페이지의 다른 부분은 그대로 두고 패널 하나만 **Night** 테마로 바꿀 수도 있습니다.
+Overprint는 HTML과 CSS만으로도 사용할 수 있습니다. SolidJS에서는 52개 컴포넌트를 모두 사용할 수 있고, React, Vue, Svelte 어댑터는 각각 10개를 제공합니다. 제목에는 Geist를 쓰고 숫자는 Geist Mono로 자릿수를 맞춥니다. 포스터 카탈로그부터 인쇄 대기열, 병렬 도구 호출 추적 화면까지 같은 글자 크기와 간격 기준을 적용할 수 있습니다. 페이지의 다른 부분은 그대로 두고 패널 하나만 **Night** 테마로 바꿀 수도 있습니다.
 
 [통합 가이드](../../docs/guide.md) · [컴포넌트 카탈로그](../../src/catalog.json) · [디자인 개요](../../docs/spec.md) · [변경 내역](../../CHANGELOG.md)
 
@@ -71,10 +71,11 @@ export function Proofs() {
 }
 ```
 
-**React와 Vue.** 같은 압축 파일과 Solid 런타임을 설치하세요. CSS는 한 번만 가져오면 됩니다. 두 어댑터 모두 `Surface`, `Button`, `NetworkGraph`, `TraceWaterfall`, `ContextMeter`, `EvalMatrix`의 6개 컴포넌트를 제공합니다.
+**React, Vue, Svelte.** 같은 압축 파일과 Solid 런타임을 설치하세요. CSS는 한 번만 가져오면 됩니다. 세 어댑터 모두 `Surface`, `Button`, `NetworkGraph`, `TraceWaterfall`, `ContextMeter`, `EvalMatrix`, `ChatTranscript`, `ChatComposer`, `ToolCall`, `ApprovalPrompt`의 10개 컴포넌트를 제공합니다.
 
 - [React 19와 React DOM 19](../../site/hosts/react.ts): `@vincentkoc/overprint/react`
 - [Vue 3.5](../../site/hosts/vue.ts): `@vincentkoc/overprint/vue`
+- [Svelte 5](../../site/hosts/svelte.svelte): `@vincentkoc/overprint/svelte`
 
 [토큰 및 TSX 컴파일러](../../docs/guide.md#choose-your-entry-point), [Figma 플러그인](../../docs/guide.md#design-tools), [MCP를 통한 로컬 컴포넌트 검색](../../docs/guide.md#agent-tools)에 관한 자세한 내용은 통합 가이드를 참고하세요.
 

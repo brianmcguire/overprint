@@ -39,7 +39,7 @@ Support scoped themes, comfortable, compact and editorial density, fluid layouts
 
 - Keep the studio, kitchen sink and caption explorer synthetic. Square controls and flat panels apply throughout the interface and generated design samples. Preserve geometric illustrations and data marks.
 - Provide stable names, landmark focus, live results, invalid and busy states, keyboard operation, forced colours and reduced motion. Keep automated accessibility tree checks distinct from manual screen reader observations.
-- Exercise React and Vue adapters in real browser mounts. Keep the remaining catalogue available through Solid.
+- Exercise React, Vue and Svelte adapters in real browser mounts. Keep the remaining catalogue available through Solid.
 - Offer local notifications, opt-in generic desktop alerts and removable offline preview storage. Store only named static assets. Keep application data in memory.
 
 ## Version 0.3

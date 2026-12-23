@@ -4,11 +4,11 @@
 
 Crea interfaces con abundantes datos y la tipografía de un taller de impresión.
 
-[![Solid 1.9.x](../../docs/badges/solid.svg)](../../docs/guide.md#choose-your-entry-point) [![React 19](../../docs/badges/react.svg)](../../site/hosts/react.ts) [![Vue 3.5](../../docs/badges/vue.svg)](../../site/hosts/vue.ts) [![Node.js 22.15+](../../docs/badges/node.svg)](../../package.json) [![Licencia MIT](../../docs/badges/license.svg)](../../LICENSE-MIT) [![GitHub Sponsors](../../docs/badges/sponsor.svg)](https://github.com/sponsors/vincentkoc)
+[![Solid 1.9.x](../../docs/badges/solid.svg)](../../docs/guide.md#choose-your-entry-point) [![React 19](../../docs/badges/react.svg)](../../site/hosts/react.ts) [![Vue 3.5](../../docs/badges/vue.svg)](../../site/hosts/vue.ts) [![Svelte 5](../../docs/badges/svelte.svg)](../../site/hosts/svelte.svelte) [![Node.js 22.15+](../../docs/badges/node.svg)](../../package.json) [![Licencia MIT](../../docs/badges/license.svg)](../../LICENSE-MIT) [![GitHub Sponsors](../../docs/badges/sponsor.svg)](https://github.com/sponsors/vincentkoc)
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md)
 
-Puedes usar Overprint con HTML y CSS sin framework, con los 52 componentes de SolidJS o con los seis componentes que ofrece cada adaptador para React y Vue. Los titulares se componen en Geist y las cifras se alinean con Geist Mono. Usa las mismas escalas de tamaño de letra y espaciado para un catálogo de carteles, una cola de impresión o una traza de llamadas en paralelo a herramientas. Aplica el tema **Night** a un solo panel sin cambiar el resto de la página.
+Puedes usar Overprint con HTML y CSS sin framework, con los 52 componentes de SolidJS o con los diez componentes que ofrece cada adaptador para React, Vue y Svelte. Los titulares se componen en Geist y las cifras se alinean con Geist Mono. Usa las mismas escalas de tamaño de letra y espaciado para un catálogo de carteles, una cola de impresión o una traza de llamadas en paralelo a herramientas. Aplica el tema **Night** a un solo panel sin cambiar el resto de la página.
 
 [Guía de integración](../../docs/guide.md) · [Catálogo de componentes](../../src/catalog.json) · [Documento de diseño](../../docs/spec.md) · [Historial de cambios](../../CHANGELOG.md)
 
@@ -71,10 +71,11 @@ export function Proofs() {
 }
 ```
 
-**React y Vue.** Instala el mismo paquete y el entorno de ejecución de Solid. Importa el CSS una sola vez. Ambos adaptadores ofrecen seis componentes: `Surface`, `Button`, `NetworkGraph`, `TraceWaterfall`, `ContextMeter` y `EvalMatrix`.
+**React, Vue y Svelte.** Instala el mismo paquete y el entorno de ejecución de Solid. Importa el CSS una sola vez. Los tres adaptadores ofrecen diez componentes: `Surface`, `Button`, `NetworkGraph`, `TraceWaterfall`, `ContextMeter`, `EvalMatrix`, `ChatTranscript`, `ChatComposer`, `ToolCall` y `ApprovalPrompt`.
 
 - [React 19 y React DOM 19](../../site/hosts/react.ts): `@vincentkoc/overprint/react`
 - [Vue 3.5](../../site/hosts/vue.ts): `@vincentkoc/overprint/vue`
+- [Svelte 5](../../site/hosts/svelte.svelte): `@vincentkoc/overprint/svelte`
 
 Consulta en la guía las secciones sobre los [compiladores de tokens y de TSX](../../docs/guide.md#choose-your-entry-point), el [complemento de Figma](../../docs/guide.md#design-tools) y la [búsqueda local de componentes mediante MCP](../../docs/guide.md#agent-tools).
 

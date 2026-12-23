@@ -4,11 +4,11 @@
 
 Build data-rich interfaces with the typography of a print studio.
 
-[![Solid 1.9.x](docs/badges/solid.svg)](docs/guide.md#choose-your-entry-point) [![React 19](docs/badges/react.svg)](site/hosts/react.ts) [![Vue 3.5](docs/badges/vue.svg)](site/hosts/vue.ts) [![Node.js 22.15+](docs/badges/node.svg)](package.json) [![MIT licence](docs/badges/license.svg)](LICENSE-MIT) [![GitHub Sponsors](docs/badges/sponsor.svg)](https://github.com/sponsors/vincentkoc)
+[![Solid 1.9.x](docs/badges/solid.svg)](docs/guide.md#choose-your-entry-point) [![React 19](docs/badges/react.svg)](site/hosts/react.ts) [![Vue 3.5](docs/badges/vue.svg)](site/hosts/vue.ts) [![Svelte 5](docs/badges/svelte.svg)](site/hosts/svelte.svelte) [![Node.js 22.15+](docs/badges/node.svg)](package.json) [![MIT licence](docs/badges/license.svg)](LICENSE-MIT) [![GitHub Sponsors](docs/badges/sponsor.svg)](https://github.com/sponsors/vincentkoc)
 
 **English** · [简体中文](docs/i18n/README.zh-CN.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md) · [Español](docs/i18n/README.es.md) · [Français](docs/i18n/README.fr.md) · [Deutsch](docs/i18n/README.de.md) · [Русский](docs/i18n/README.ru.md)
 
-Use Overprint with plain HTML and CSS, all 52 SolidJS components, or the six components available in each React and Vue adapter. Geist sets the headlines. Geist Mono lines up the figures. Use the same type and spacing scales for a poster catalogue, a print queue or a trace of parallel tool calls. Switch a single panel to **Night** without changing the rest of the page.
+Use Overprint with plain HTML and CSS, all 52 SolidJS components, or the ten components available in each React, Vue and Svelte adapter. Geist sets the headlines. Geist Mono lines up the figures. Use the same type and spacing scales for a poster catalogue, a print queue or a trace of parallel tool calls. Switch a single panel to **Night** without changing the rest of the page.
 
 [Integration guide](docs/guide.md) · [Component catalogue](src/catalog.json) · [Themes for other apps](themes/) · [Design brief](docs/spec.md) · [Changes](CHANGELOG.md)
 
@@ -28,7 +28,7 @@ Open the printed URL and append `?theme=night#proof`. The demos use fictional da
 
 Press **⌘K** or **Ctrl+K** to jump between examples, switch themes or toggle **Paper** and **Compact**. In **Components**, open **Source** to see the code. **Tokens** shows the active palette and scales.
 
-Choose **Components → Workspace** for the Record club demo. Try **Ink** and **Editorial** together, filter the sales table and use **Find artist** to open a network of shared credits. [Build your own catalogue](docs/guide.md#build-a-record-catalogue).
+Choose **Components → Conversation** for the Press console demo, where a four-step preflight links a graph, timeline, token budget, tool retry and operator approval. Choose **Components → Workspace** for the Record club demo. Try **Ink** and **Editorial** together, filter the sales table and use **Find artist** to open a network of shared credits. [Build your own catalogue](docs/guide.md#build-a-record-catalogue).
 
 ## Seven working examples
 
@@ -74,10 +74,11 @@ export function Proofs() {
 }
 ```
 
-**React and Vue.** Install the same archive and Solid runtime. Import the CSS once. Both adapters expose six components: `Surface`, `Button`, `NetworkGraph`, `TraceWaterfall`, `ContextMeter` and `EvalMatrix`.
+**React, Vue and Svelte.** Install the same archive and Solid runtime. Import the CSS once. All three adapters expose ten components: `Surface`, `Button`, `NetworkGraph`, `TraceWaterfall`, `ContextMeter`, `EvalMatrix`, `ChatTranscript`, `ChatComposer`, `ToolCall` and `ApprovalPrompt`.
 
 - [React 19 and React DOM 19](site/hosts/react.ts): `@vincentkoc/overprint/react`
 - [Vue 3.5](site/hosts/vue.ts): `@vincentkoc/overprint/vue`
+- [Svelte 5](site/hosts/svelte.svelte): `@vincentkoc/overprint/svelte`
 
 See the guide for [token and TSX compilers](docs/guide.md#choose-your-entry-point), the [Figma plugin](docs/guide.md#design-tools) and [local component lookup via MCP](docs/guide.md#agent-tools).
 

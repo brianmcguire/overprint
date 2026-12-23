@@ -9,6 +9,17 @@ import {
 } from "react";
 import type { Component } from "solid-js";
 import { mount, surfaceProps, type SurfaceProps } from "./interop.js";
+export type { SurfaceProps };
+export type {
+  ChatMessage,
+  Decision,
+  EvalRow,
+  GraphEdge,
+  GraphNode,
+  TokenSection,
+  ToolState,
+  TraceSpan,
+} from "./solid.js";
 
 // Solid DOM templates cannot be created on a server. Load the views only when
 // a host element mounts so server renderers can import this entry.
@@ -82,4 +93,16 @@ export const ContextMeter = /* @__PURE__ */ adapt(() =>
 );
 export const EvalMatrix = /* @__PURE__ */ adapt(() =>
   views().then((m) => m.EvalMatrix),
+);
+export const ChatTranscript = /* @__PURE__ */ adapt(() =>
+  views().then((m) => m.ChatTranscript),
+);
+export const ChatComposer = /* @__PURE__ */ adapt(() =>
+  views().then((m) => m.ChatComposer),
+);
+export const ToolCall = /* @__PURE__ */ adapt(() =>
+  views().then((m) => m.ToolCall),
+);
+export const ApprovalPrompt = /* @__PURE__ */ adapt(() =>
+  views().then((m) => m.ApprovalPrompt),
 );

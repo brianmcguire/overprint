@@ -4,11 +4,11 @@
 
 用印刷工作室的排版风格，打造数据丰富的界面。
 
-[![Solid 1.9.x](../../docs/badges/solid.svg)](../../docs/guide.md#choose-your-entry-point) [![React 19](../../docs/badges/react.svg)](../../site/hosts/react.ts) [![Vue 3.5](../../docs/badges/vue.svg)](../../site/hosts/vue.ts) [![Node.js 22.15+](../../docs/badges/node.svg)](../../package.json) [![MIT 许可证](../../docs/badges/license.svg)](../../LICENSE-MIT) [![GitHub Sponsors](../../docs/badges/sponsor.svg)](https://github.com/sponsors/vincentkoc)
+[![Solid 1.9.x](../../docs/badges/solid.svg)](../../docs/guide.md#choose-your-entry-point) [![React 19](../../docs/badges/react.svg)](../../site/hosts/react.ts) [![Vue 3.5](../../docs/badges/vue.svg)](../../site/hosts/vue.ts) [![Svelte 5](../../docs/badges/svelte.svg)](../../site/hosts/svelte.svelte) [![Node.js 22.15+](../../docs/badges/node.svg)](../../package.json) [![MIT 许可证](../../docs/badges/license.svg)](../../LICENSE-MIT) [![GitHub Sponsors](../../docs/badges/sponsor.svg)](https://github.com/sponsors/vincentkoc)
 
 [English](../../README.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md)
 
-Overprint 可以只用 HTML 和 CSS，也可以搭配框架使用。SolidJS 提供全部 52 个组件，React 和 Vue 适配器各提供 6 个组件。标题用 Geist，数字用 Geist Mono 对齐。无论是海报目录、印刷队列，还是并行工具调用的追踪视图，都可以沿用同一套字号和间距规范。你还可以单独将一个面板切换到 **Night** 主题，页面其余部分保持不变。
+Overprint 可以只用 HTML 和 CSS，也可以搭配框架使用。SolidJS 提供全部 52 个组件，React、Vue 和 Svelte 适配器各提供 10 个组件。标题用 Geist，数字用 Geist Mono 对齐。无论是海报目录、印刷队列，还是并行工具调用的追踪视图，都可以沿用同一套字号和间距规范。你还可以单独将一个面板切换到 **Night** 主题，页面其余部分保持不变。
 
 [集成指南](../../docs/guide.md) · [组件目录](../../src/catalog.json) · [设计概要](../../docs/spec.md) · [更新日志](../../CHANGELOG.md)
 
@@ -71,10 +71,11 @@ export function Proofs() {
 }
 ```
 
-**React 和 Vue。** 安装同一个压缩包和 Solid 运行时。CSS 只需导入一次。两个适配器都提供六个组件：`Surface`、`Button`、`NetworkGraph`、`TraceWaterfall`、`ContextMeter` 和 `EvalMatrix`。
+**React、Vue 和 Svelte。** 安装同一个压缩包和 Solid 运行时。CSS 只需导入一次。三个适配器都提供十个组件：`Surface`、`Button`、`NetworkGraph`、`TraceWaterfall`、`ContextMeter`、`EvalMatrix`、`ChatTranscript`、`ChatComposer`、`ToolCall` 和 `ApprovalPrompt`。
 
 - [React 19 和 React DOM 19](../../site/hosts/react.ts): `@vincentkoc/overprint/react`
 - [Vue 3.5](../../site/hosts/vue.ts): `@vincentkoc/overprint/vue`
+- [Svelte 5](../../site/hosts/svelte.svelte): `@vincentkoc/overprint/svelte`
 
 有关[设计令牌和 TSX 编译器](../../docs/guide.md#choose-your-entry-point)、[Figma 插件](../../docs/guide.md#design-tools)以及[如何通过 MCP 在本地查找组件](../../docs/guide.md#agent-tools)，请参阅集成指南。
 
