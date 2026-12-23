@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Add Context Surgeon to the showcase. Inspect a simulated context window, match source lines to a task and compare a suggested token budget with automatic and check-assisted recovery.
+- Add Context Surgeon to the showcase. Inspect a simulated context window, match source lines to a task, recover missing facts and see how a follow-up question reveals a lost closing sentence.
 - Open Conversation in Components to try Press console, a synthetic preflight desk linking a four-step graph, timeline, token budget, evaluation matrix, tool retry, cancellation and operator approval.
 - Expose ChatTranscript, ChatComposer, ToolCall and ApprovalPrompt in the React 19, Vue 3.5 and Svelte 5 entries alongside complete agent console examples.
 - Track React and Vue host props per key so selection changes and parent renders keep unchanged graph and trace memos cached.

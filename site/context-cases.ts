@@ -12,6 +12,7 @@ export type Source = {
 export type Scenario = {
   name: string;
   task: string;
+  followUp: { question: string; reply: string };
   counts: number[];
   sources: Source[];
 };
@@ -19,6 +20,10 @@ export type Scenario = {
 export const scenarios: Scenario[] = [
   {
     name: "Release review",
+    followUp: {
+      question: "Why restore build 121?",
+      reply: "The following build changed the order schema.",
+    },
     task: "Hand off the release. Identify the failed checkout test and confirm where to deploy.",
     counts: [38912, 23040, 16640, 8192, 3336, 4096],
     sources: [
@@ -69,6 +74,10 @@ export const scenarios: Scenario[] = [
   },
   {
     name: "Night Train",
+    followUp: {
+      question: "How and when should the delivery team go up?",
+      reply: "Take the freight lift after 10 am.",
+    },
     task: "Confirm the uncoated paper weight and the revised print order.",
     counts: [27648, 24576, 17408, 9216, 4096, 4096],
     sources: [
@@ -118,6 +127,10 @@ export const scenarios: Scenario[] = [
   },
   {
     name: "Field study",
+    followUp: {
+      question: "Does the exclusion cover South Pier too?",
+      reply: "No. South Pier is still included.",
+    },
     task: "Prepare the research brief with the final count of interviews.",
     counts: [32768, 17920, 29696, 6144, 3584, 4096],
     sources: [

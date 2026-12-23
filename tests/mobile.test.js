@@ -685,3 +685,55 @@ mobile(
     assert.ok(await button("Focus on task").isDisabled());
   },
 );
+
+mobile(
+  "Context Surgeon separates a missing closing passage from exact phrase scores",
+  async ({ go, page, button }) => {
+    await go("#context");
+    const follow = page.locator(".cs-follow");
+    const tokens = async () =>
+      Number(
+        (await page.locator(".cs-number strong").first().innerText()).replace(
+          ",",
+          "",
+        ),
+      );
+    const score = () => page.locator(".cs-rule [role=status]").innerText();
+    const status = () => follow.locator("[role=status]").textContent();
+    await follow.locator("summary").tap();
+    assert.ok(await follow.locator("[role=status]").isVisible());
+    for (const [i, line] of [
+      "changed the order schema",
+      "freight lift after 10 am",
+      "South Pier remains in scope",
+    ].entries()) {
+      await page.getByLabel("Scenario").selectOption(String(i));
+      await button("Reset").tap();
+      assert.equal(await status(), "Supported");
+      await button("Compact & test").tap();
+      await button("Focus on task").tap();
+      assert.match(await score(), /5 \/ 5/);
+      assert.equal(await status(), "Missing context");
+      const before = await tokens();
+      assert.ok((await follow.innerText()).includes(line));
+      await button("Make room · Full window").tap();
+      assert.equal(await tokens(), before);
+      await button("Keep closing passage").focus();
+      await page.keyboard.press("Enter");
+      assert.equal(await status(), "Supported");
+      assert.match(await score(), /5 \/ 5/);
+      assert.ok((await tokens()) > before);
+      assert.ok(
+        (await page.locator(".cs-detail p").first().innerText()).includes(line),
+      );
+      await button("Undo").tap();
+      assert.equal(await tokens(), before);
+      assert.equal(await status(), "Missing context");
+      await button("Cut").tap();
+      assert.equal(await button("Keep closing passage").count(), 0);
+      await button("Pin").tap();
+      assert.equal(await status(), "Supported");
+      assert.equal(await button("Keep closing passage").count(), 0);
+    }
+  },
+);

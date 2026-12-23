@@ -62,7 +62,8 @@ try {
     for (const issue of issues) errors.add(label + " " + issue);
   }
   async function snapshot(name, mono) {
-    const bytes = await page.screenshot({ animations: "disabled" });
+    const frame = name === "context-answer" ? page.locator(".cs-grid") : page;
+    const bytes = await frame.screenshot({ animations: "disabled" });
     const { width, height, data } = PNG.sync.read(bytes);
     if (mono) {
       let count = 0;
@@ -153,6 +154,14 @@ try {
           await page.mouse.move(0, 0);
           await audit(label + " task focus");
           await snapshot("context-focus", false);
+          await page
+            .locator(".cs-key button")
+            .filter({ hasText: "Documents" })
+            .click();
+          await page.locator(".cs-follow summary").click();
+          await page.mouse.move(0, 0);
+          await audit(label + " closing passage");
+          await snapshot("context-answer", false);
         }
       }
       console.log("Checked", width, theme);

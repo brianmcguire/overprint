@@ -34,7 +34,7 @@ function relevantLine(task: string, original: string) {
     )[0];
 }
 
-type Mode = "Focus" | "Full" | "Brief" | "Cut" | "Pin";
+type Mode = "Closing" | "Focus" | "Full" | "Brief" | "Cut" | "Pin";
 type Edit = { mode: Mode; rescue: boolean };
 const initial = (): Edit[] =>
   labels.map(() => ({ mode: "Full", rescue: false }));
@@ -88,6 +88,26 @@ export function ContextSurgeon() {
     edit(0, "Focus");
     inspect(0);
   }
+  // In each fictional document, the final sentence answers a follow-up
+  // outside the five verbatim checks. Preserve the existing summary, too.
+  const documentIndex = 2;
+  const closingLine = createMemo(() =>
+    job()
+      .sources[documentIndex].original.split(/(?<=[.!?])\s+/)
+      .at(-1)!,
+  );
+  const closingCost = () => Math.ceil((1 + closingLine().length) / 4);
+  const hasClosing = () => draft(documentIndex).includes(closingLine());
+  function protectClosing() {
+    if (
+      edits()[documentIndex].mode !== "Brief" ||
+      total() + closingCost() > target()
+    )
+      return;
+    edit(documentIndex, "Closing");
+    inspect(documentIndex);
+    say("Kept the summary and restored the final sentence.");
+  }
   const rescueCost = (i: number) =>
     Math.ceil(
       (excerpt(i, "Brief", true).length - excerpt(i, "Brief").length) / 4,
@@ -96,6 +116,7 @@ export function ContextSurgeon() {
     const s = job().sources[i];
     if (!s) return "Space reserved for the next response. No input text.";
     if (mode === "Cut") return "";
+    if (mode === "Closing") return s.summary + " " + closingLine();
     if (mode === "Focus") return focus().line;
     if (mode !== "Brief") return s.original;
     if (!rescue) return s.summary;
@@ -107,6 +128,7 @@ export function ContextSurgeon() {
   }
   function tokens({ mode, rescue }: Edit, i: number) {
     if (mode === "Cut") return 0;
+    if (mode === "Closing") return briefCosts[i] + closingCost();
     if (mode === "Focus") return briefCosts[i] + focusCost();
     if (mode === "Brief") return briefCosts[i] + (rescue ? rescueCost(i) : 0);
     return job().counts[i];
@@ -519,6 +541,58 @@ export function ContextSurgeon() {
               </Button>
             </Show>
           </section>
+          <details class="cs-follow">
+            <summary>Test answer quality · Documents</summary>
+            <section class="cs-detail" data-lost={!hasClosing()}>
+              <div class="cs-line">
+                <strong>{job().followUp.question}</strong>
+                <span role="status" class="op-meta">
+                  {hasClosing() ? "Supported" : "Missing context"}
+                </span>
+              </div>
+              <p>
+                <small>Original · simulated reply</small>
+                <br />
+                {job().followUp.reply}
+              </p>
+              <p>
+                <small>Draft · simulated reply</small>
+                <br />
+                {hasClosing()
+                  ? job().followUp.reply
+                  : "I can’t tell from the draft."}
+              </p>
+              <small>
+                This follow-up checks the final sentence separately from the
+                five exact answers.
+              </small>
+              <Show when={edits()[documentIndex].mode === "Brief"}>
+                <p>
+                  <small>Closing passage · +{closingCost()} tokens</small>
+                  <br />
+                  {closingLine()}
+                </p>
+                <Show
+                  when={total() + closingCost() <= target()}
+                  fallback={
+                    <Button onClick={() => setTier(3)}>
+                      Make room · Full window
+                    </Button>
+                  }
+                >
+                  <Button tone="primary" onClick={protectClosing}>
+                    Keep closing passage
+                  </Button>
+                </Show>
+              </Show>
+              <Show when={edits()[documentIndex].mode === "Cut"}>
+                <small>
+                  The document was cut. Select its result in the matrix to
+                  restore it.
+                </small>
+              </Show>
+            </section>
+          </details>
           <p class="op-help">
             Focus replaces a tool summary with the original line that shares the
             most task words. Auto uses the original sources and current target.
