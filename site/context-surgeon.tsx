@@ -98,7 +98,13 @@ export function ContextSurgeon() {
   );
   const closingCost = () => Math.ceil((1 + closingLine().length) / 4);
   const hasClosing = () => draft(documentIndex).includes(closingLine());
-  function protectClosing() {
+  // The document supports the short fact and its explanation. The third
+  // question has no source evidence, so it never enters the denominator.
+  const documentFact = () => job().sources[documentIndex];
+  const factSurvives = () =>
+    draft(documentIndex).includes(documentFact().answer);
+  const answerCount = () => Number(factSurvives()) + Number(hasClosing());
+  function recoverAnswer() {
     if (
       edits()[documentIndex].mode !== "Brief" ||
       total() + closingCost() > target()
@@ -106,7 +112,7 @@ export function ContextSurgeon() {
       return;
     edit(documentIndex, "Closing");
     inspect(documentIndex);
-    say("Kept the summary and restored the final sentence.");
+    say("Restored the closing passage and retested both supported answers.");
   }
   const rescueCost = (i: number) =>
     Math.ceil(
@@ -545,27 +551,48 @@ export function ContextSurgeon() {
             <summary>Test answer quality · Documents</summary>
             <section class="cs-detail" data-lost={!hasClosing()}>
               <div class="cs-line">
-                <strong>{job().followUp.question}</strong>
+                <strong>Answer retention · {answerCount()} / 2</strong>
                 <span role="status" class="op-meta">
                   {hasClosing() ? "Supported" : "Missing context"}
                 </span>
               </div>
-              <p>
-                <small>Original · simulated reply</small>
-                <br />
-                {job().followUp.reply}
-              </p>
-              <p>
-                <small>Draft · simulated reply</small>
-                <br />
-                {hasClosing()
-                  ? job().followUp.reply
-                  : "I can’t tell from the draft."}
-              </p>
               <small>
-                This follow-up checks the final sentence separately from the
-                five exact answers.
+                Three simulated questions. Only two have answers in the original
+                document.
               </small>
+              <p>
+                <strong>{documentFact().question}</strong>
+                <br />
+                <small>Draft · </small>
+                {reply(documentIndex, 2)}
+              </p>
+              <div>
+                <strong>{job().followUp.question}</strong>
+                <p>
+                  <small>Original · </small>
+                  {job().followUp.reply}
+                </p>
+                <p>
+                  <small>Draft · </small>
+                  {hasClosing()
+                    ? job().followUp.reply
+                    : "I can’t tell from the draft."}
+                </p>
+              </div>
+              <p>
+                <strong>{job().followUp.unknown}</strong>
+                <br />
+                <small>
+                  Inconclusive · The original cannot answer this. Excluded from
+                  the score.
+                </small>
+              </p>
+              <Show when={edits()[documentIndex].mode === "Closing"}>
+                <strong>
+                  Retest passed · Both answers survived for +{closingCost()}{" "}
+                  tokens.
+                </strong>
+              </Show>
               <Show when={edits()[documentIndex].mode === "Brief"}>
                 <p>
                   <small>Closing passage · +{closingCost()} tokens</small>
@@ -580,8 +607,8 @@ export function ContextSurgeon() {
                     </Button>
                   }
                 >
-                  <Button tone="primary" onClick={protectClosing}>
-                    Keep closing passage
+                  <Button tone="primary" onClick={recoverAnswer}>
+                    Recover &amp; retest
                   </Button>
                 </Show>
               </Show>

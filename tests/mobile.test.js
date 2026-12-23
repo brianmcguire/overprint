@@ -714,26 +714,32 @@ mobile(
       await button("Focus on task").tap();
       assert.match(await score(), /5 \/ 5/);
       assert.equal(await status(), "Missing context");
+      assert.match(await follow.innerText(), /Answer retention · 1 \/ 2/);
+      assert.match(await follow.innerText(), /Inconclusive/);
       const before = await tokens();
       assert.ok((await follow.innerText()).includes(line));
       await button("Make room · Full window").tap();
       assert.equal(await tokens(), before);
-      await button("Keep closing passage").focus();
+      await button("Recover & retest").focus();
       await page.keyboard.press("Enter");
       assert.equal(await status(), "Supported");
       assert.match(await score(), /5 \/ 5/);
       assert.ok((await tokens()) > before);
+      assert.match(await follow.innerText(), /Answer retention · 2 \/ 2/);
+      assert.match(await follow.innerText(), /Retest passed/);
       assert.ok(
         (await page.locator(".cs-detail p").first().innerText()).includes(line),
       );
       await button("Undo").tap();
       assert.equal(await tokens(), before);
       assert.equal(await status(), "Missing context");
+      assert.doesNotMatch(await follow.innerText(), /Retest passed/);
       await button("Cut").tap();
-      assert.equal(await button("Keep closing passage").count(), 0);
+      assert.match(await follow.innerText(), /Answer retention · 0 \/ 2/);
+      assert.equal(await button("Recover & retest").count(), 0);
       await button("Pin").tap();
       assert.equal(await status(), "Supported");
-      assert.equal(await button("Keep closing passage").count(), 0);
+      assert.equal(await button("Recover & retest").count(), 0);
     }
   },
 );

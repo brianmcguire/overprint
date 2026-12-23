@@ -12,7 +12,7 @@ export type Source = {
 export type Scenario = {
   name: string;
   task: string;
-  followUp: { question: string; reply: string };
+  followUp: { question: string; reply: string; unknown: string };
   counts: number[];
   sources: Source[];
 };
@@ -22,6 +22,7 @@ export const scenarios: Scenario[] = [
     name: "Release review",
     followUp: {
       question: "Why restore build 121?",
+      unknown: "Who approved the rollback?",
       reply: "The following build changed the order schema.",
     },
     task: "Hand off the release. Identify the failed checkout test and confirm where to deploy.",
@@ -76,6 +77,7 @@ export const scenarios: Scenario[] = [
     name: "Night Train",
     followUp: {
       question: "How and when should the delivery team go up?",
+      unknown: "What is the lift’s weight limit?",
       reply: "Take the freight lift after 10 am.",
     },
     task: "Confirm the uncoated paper weight and the revised print order.",
@@ -129,6 +131,7 @@ export const scenarios: Scenario[] = [
     name: "Field study",
     followUp: {
       question: "Does the exclusion cover South Pier too?",
+      unknown: "How many sites were screened?",
       reply: "No. South Pier is still included.",
     },
     task: "Prepare the research brief with the final count of interviews.",

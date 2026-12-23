@@ -162,6 +162,13 @@ try {
           await page.mouse.move(0, 0);
           await audit(label + " closing passage");
           await snapshot("context-answer", false);
+          await button("Make room · Full window").click();
+          await button("Recover & retest").click();
+          await audit(label + " answer recovery");
+          assert.match(
+            await page.locator(".cs-follow").innerText(),
+            /Retest passed/,
+          );
         }
       }
       console.log("Checked", width, theme);
