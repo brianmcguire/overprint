@@ -159,7 +159,15 @@ try {
             .filter({ hasText: "Documents" })
             .click();
           await page.locator(".cs-follow summary").click();
+          await button("Test short repair").click();
+          assert.match(
+            await page.locator(".cs-follow").innerText(),
+            /Rolled back/,
+          );
           await page.mouse.move(0, 0);
+          await page
+            .locator(".cs-grid")
+            .evaluate((grid) => grid.scrollIntoView());
           await audit(label + " closing passage");
           await snapshot("context-answer", false);
           await button("Make room · Full window").click();

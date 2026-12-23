@@ -687,7 +687,7 @@ mobile(
 );
 
 mobile(
-  "Context Surgeon separates a missing closing passage from exact phrase scores",
+  "Context Surgeon rejects answer swaps before recovering the closing passage",
   async ({ go, page, button }) => {
     await go("#context");
     const follow = page.locator(".cs-follow");
@@ -718,6 +718,14 @@ mobile(
       assert.match(await follow.innerText(), /Inconclusive/);
       const before = await tokens();
       assert.ok((await follow.innerText()).includes(line));
+      await button("Test short repair").tap();
+      const rollback = await follow.getByRole("alert").innerText();
+      assert.match(rollback, /Rolled back/);
+      assert.ok(rollback.includes(["build 121", "Studio 4", "North Pier"][i]));
+      assert.equal(await tokens(), before);
+      assert.match(await score(), /5 \/ 5/);
+      assert.equal(await status(), "Missing context");
+      assert.match(await follow.innerText(), /Answer retention · 1 \/ 2/);
       await button("Make room · Full window").tap();
       assert.equal(await tokens(), before);
       await button("Recover & retest").focus();
@@ -733,7 +741,11 @@ mobile(
       await button("Undo").tap();
       assert.equal(await tokens(), before);
       assert.equal(await status(), "Missing context");
-      assert.doesNotMatch(await follow.innerText(), /Retest passed/);
+      assert.doesNotMatch(
+        await follow.innerText(),
+        /Retest passed|Rolled back/,
+      );
+      assert.equal(await button("Test short repair").count(), 1);
       await button("Cut").tap();
       assert.match(await follow.innerText(), /Answer retention · 0 \/ 2/);
       assert.equal(await button("Recover & retest").count(), 0);

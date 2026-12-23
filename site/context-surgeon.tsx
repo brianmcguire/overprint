@@ -47,10 +47,12 @@ export function ContextSurgeon() {
   const [cell, setCell] = createSignal({ row: "0", column: 2 });
   const [previous, setPrevious] = createSignal<Edit[]>();
   const [tier, setTier] = createSignal(1);
+  const [rolledBack, setRolledBack] = createSignal(false);
   const [recovered, setRecovered] = createSignal("");
   const [message, say] = createSignal("Select a colour to inspect its source.");
   function reset() {
     setTier(1);
+    setRolledBack(false);
     setRecovered("");
     setEdits(initial());
     setPrevious(undefined);
@@ -59,6 +61,7 @@ export function ContextSurgeon() {
     say("Original context restored.");
   }
   function change(next: Edit[], note: string, before = edits()) {
+    setRolledBack(false);
     setRecovered("");
     setPrevious(before);
     setEdits(next);
@@ -97,18 +100,28 @@ export function ContextSurgeon() {
       .at(-1)!,
   );
   const closingCost = () => Math.ceil((1 + closingLine().length) / 4);
-  const hasClosing = () => draft(documentIndex).includes(closingLine());
+
   // The document supports the short fact and its explanation. The third
   // question has no source evidence, so it never enters the denominator.
   const documentFact = () => job().sources[documentIndex];
-  const factSurvives = () =>
-    draft(documentIndex).includes(documentFact().answer);
-  const answerCount = () => Number(factSurvives()) + Number(hasClosing());
-  function recoverAnswer() {
-    if (
-      edits()[documentIndex].mode !== "Brief" ||
-      total() + closingCost() > target()
-    )
+  const checkAnswers = (text: string) => [
+    text.includes(documentFact().answer),
+    text.includes(closingLine()),
+  ];
+  const answers = createMemo(() => checkAnswers(draft(documentIndex)));
+  const hasClosing = () => answers()[1];
+  const answerCount = () => answers().filter(Boolean).length;
+
+  function tryRepair(short: boolean) {
+    if (edits()[documentIndex].mode !== "Brief") return;
+    // A score of 1/2 can hide a swap. Check each answer before committing.
+    const proposal = short ? closingLine() : excerpt(documentIndex, "Closing");
+    const next = checkAnswers(proposal);
+    if (answers().some((passed, i) => passed && !next[i])) {
+      setRolledBack(true);
+      return;
+    }
+    if (short || !next.every(Boolean) || total() + closingCost() > target())
       return;
     edit(documentIndex, "Closing");
     inspect(documentIndex);
@@ -226,6 +239,7 @@ export function ContextSurgeon() {
   function undo() {
     setEdits(previous()!);
     setPrevious(undefined);
+    setRolledBack(false);
     setRecovered("");
     say("Last change undone.");
   }
@@ -595,10 +609,26 @@ export function ContextSurgeon() {
               </Show>
               <Show when={edits()[documentIndex].mode === "Brief"}>
                 <p>
-                  <small>Closing passage · +{closingCost()} tokens</small>
+                  <small>Closing passage</small>
                   <br />
                   {closingLine()}
                 </p>
+                <Show
+                  when={rolledBack()}
+                  fallback={
+                    <Button onClick={() => tryRepair(true)}>
+                      Test short repair
+                    </Button>
+                  }
+                >
+                  <p role="alert">
+                    <strong>Rolled back · Still 1 / 2.</strong> Using only the
+                    closing passage answers the follow-up but loses “
+                    {documentFact().answer}”. The draft and token count are
+                    unchanged.
+                  </p>
+                </Show>
+                <small>Keep both passages · +{closingCost()} tokens</small>
                 <Show
                   when={total() + closingCost() <= target()}
                   fallback={
@@ -607,7 +637,7 @@ export function ContextSurgeon() {
                     </Button>
                   }
                 >
-                  <Button tone="primary" onClick={recoverAnswer}>
+                  <Button tone="primary" onClick={() => tryRepair(false)}>
                     Recover &amp; retest
                   </Button>
                 </Show>
