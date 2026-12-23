@@ -149,6 +149,10 @@ try {
           await page.mouse.move(0, 0);
           await audit(label + " automatic recovery");
           await snapshot("context-recovery", false);
+          await button("Focus on task").click();
+          await page.mouse.move(0, 0);
+          await audit(label + " task focus");
+          await snapshot("context-focus", false);
         }
       }
       console.log("Checked", width, theme);

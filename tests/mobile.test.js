@@ -634,3 +634,54 @@ mobile(
     assert.match(await retained.innerText(), /4 \/ 5/);
   },
 );
+
+mobile(
+  "Context Surgeon chooses a matching source line and suggests a target without changing the draft",
+  async ({ go, page, button }) => {
+    await go("#context");
+    const fit = page.getByLabel("Recovery target");
+    const count = page.locator(".cs-number strong").first();
+    const retained = page.locator(".cs-rule [role=status]");
+    for (const [i, line] of [
+      "checkout.retry failed",
+      "120 gsm",
+      "38 interviews",
+    ].entries()) {
+      await page.getByLabel("Scenario").selectOption(String(i));
+      await button("Reset").tap();
+      assert.ok(await button("Focus on task").isDisabled());
+      await button("Compact & test").tap();
+      const before = await count.innerText();
+      await button("Focus on task").focus();
+      await page.keyboard.press("Enter");
+      assert.match(await retained.innerText(), /5 \/ 5/);
+      assert.ok(
+        (await page.locator(".cs-detail p").first().innerText()).includes(line),
+      );
+      assert.equal(
+        await page.locator(".cs-number").last().locator("span").innerText(),
+        "80% auto",
+      );
+      assert.ok(
+        Number((await count.innerText()).replace(",", "")) <
+          Number(before.replace(",", "")),
+      );
+      await button("Undo").tap();
+      assert.equal(await count.innerText(), before);
+      await button("Use Roomy").tap();
+      assert.equal(await fit.inputValue(), "2");
+      assert.equal(await count.innerText(), before);
+      await button("Recover to target").tap();
+      assert.match(await retained.innerText(), /5 \/ 5/);
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+    }
+    await button("Reset").tap();
+    await button("Pin").tap();
+    await button("Compact & test").tap();
+    assert.ok(await button("Focus on task").isDisabled());
+  },
+);

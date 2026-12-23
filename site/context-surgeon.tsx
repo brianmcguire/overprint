@@ -16,7 +16,25 @@ const columns = ["Original", "Auto", "Draft"];
 const format = (n: number) => n.toLocaleString("en-US");
 const capacity = 98304;
 const briefCosts = [2304, 4096, 2048, 768];
-type Mode = "Full" | "Brief" | "Cut" | "Pin";
+const presets = ["Tight", "Standard", "Roomy", "Full window"];
+// Compare original lines with the task, independently of the quiz answers.
+function relevantLine(task: string, original: string) {
+  const words = (value: string) =>
+    new Set(value.toLowerCase().match(/[a-z]{4,}/g));
+  const query = words(task);
+  return original
+    .split("\n")
+    .map((line) => ({
+      line,
+      matches: [...words(line)].filter((w) => query.has(w)),
+    }))
+    .sort(
+      (a, b) =>
+        b.matches.length - a.matches.length || a.line.length - b.line.length,
+    )[0];
+}
+
+type Mode = "Focus" | "Full" | "Brief" | "Cut" | "Pin";
 type Edit = { mode: Mode; rescue: boolean };
 const initial = (): Edit[] =>
   labels.map(() => ({ mode: "Full", rescue: false }));
@@ -60,6 +78,16 @@ export function ContextSurgeon() {
     if (i < 5) setCell({ row: String(i), column });
   }
   const current = () => edits()[selected()];
+  const focus = createMemo(() =>
+    relevantLine(job().task, job().sources[0].original),
+  );
+  const focusCost = () =>
+    Math.ceil(focus().line.length / 4) -
+    Math.ceil(job().sources[0].summary.length / 4);
+  function focusTask() {
+    edit(0, "Focus");
+    inspect(0);
+  }
   const rescueCost = (i: number) =>
     Math.ceil(
       (excerpt(i, "Brief", true).length - excerpt(i, "Brief").length) / 4,
@@ -68,6 +96,7 @@ export function ContextSurgeon() {
     const s = job().sources[i];
     if (!s) return "Space reserved for the next response. No input text.";
     if (mode === "Cut") return "";
+    if (mode === "Focus") return focus().line;
     if (mode !== "Brief") return s.original;
     if (!rescue) return s.summary;
     if (s.stale) return s.revised!;
@@ -78,6 +107,7 @@ export function ContextSurgeon() {
   }
   function tokens({ mode, rescue }: Edit, i: number) {
     if (mode === "Cut") return 0;
+    if (mode === "Focus") return briefCosts[i] + focusCost();
     if (mode === "Brief") return briefCosts[i] + (rescue ? rescueCost(i) : 0);
     return job().counts[i];
   }
@@ -110,9 +140,9 @@ export function ContextSurgeon() {
     return [base, corrected, all, capacity];
   });
   const target = () => targets()[tier()];
-  function plan(items: Edit[], includeChecks: boolean) {
+  function plan(items: Edit[], includeChecks: boolean, limit = target()) {
     const next = items.slice();
-    let room = target() - allocation(items);
+    let room = limit - allocation(items);
     const restored: number[] = [];
     for (const { i, correction, cost } of candidates()) {
       if (
@@ -130,6 +160,17 @@ export function ContextSurgeon() {
   }
   const auto = createMemo(() => plan(baseline, false).next);
   const retry = createMemo(() => plan(edits(), true));
+  const suggestion = createMemo(() => {
+    const fresh = edits().every((e) => e.mode === "Full" || e.mode === "Pin");
+    const next = plan(
+      fresh ? shorten(edits()) : edits(),
+      !fresh,
+      capacity,
+    ).next;
+    const size = allocation(next);
+    const index = targets().findIndex((t) => t >= size);
+    return { size, index };
+  });
   function recover(compacting: boolean) {
     const start = compacting ? shorten(edits()) : edits();
     const { next, restored } = compacting ? plan(start, false) : retry();
@@ -206,11 +247,17 @@ export function ContextSurgeon() {
   const missed = () => !results()[index()].scores[2];
   function hint() {
     if (edits().every((e) => e.mode === "Full"))
-      return "Compact to recover corrections first. Then check what still fits.";
+      return "Compact to keep corrections first. Then try Focus on task.";
     if (total() > target())
       return (
         format(total() - target()) +
         " over target. Shorten a source or raise the target."
+      );
+    if (edits()[0].mode === "Focus" && score(2) === 5)
+      return (
+        "All five retained. Matched “" +
+        focus().matches.join("” and “") +
+        "” in the original line."
       );
     const { restored, next } = retry();
     if (restored.length)
@@ -227,7 +274,9 @@ export function ContextSurgeon() {
         ({ i }) => edits()[i].mode === "Brief" && !edits()[i].rescue,
       )
     )
-      return "Raise the target to recover more.";
+      return edits()[0].mode === "Brief" && !edits()[0].rescue
+        ? "Try Focus on task or raise the target."
+        : "Raise the target to recover more.";
     return score(2) === 5
       ? "All five answers retained."
       : "Select a lost answer to review a cut source.";
@@ -271,6 +320,11 @@ export function ContextSurgeon() {
           <Show when={recovered()}>
             <strong>{recovered()}</strong>
           </Show>
+          <Show when={edits()[0].mode === "Focus"}>
+            <strong>
+              Task match · {focus().line} ({focusCost()} tokens)
+            </strong>
+          </Show>
           <span>{hint()}</span>
         </div>
         <Row>
@@ -280,7 +334,7 @@ export function ContextSurgeon() {
               value={tier()}
               onChange={(e) => setTier(Number(e.currentTarget.value))}
             >
-              <For each={["Tight", "Standard", "Roomy", "Full window"]}>
+              <For each={presets}>
                 {(name, i) => (
                   <option value={i()}>
                     {name} · {format(targets()[i()])}
@@ -289,6 +343,12 @@ export function ContextSurgeon() {
               </For>
             </select>
           </label>
+          <Button
+            disabled={edits()[0].mode !== "Brief" || edits()[0].rescue}
+            onClick={focusTask}
+          >
+            Focus on task
+          </Button>
           <Button
             disabled={!retry().restored.length}
             onClick={() => recover(false)}
@@ -299,6 +359,17 @@ export function ContextSurgeon() {
             {recovered() ? "Undo recovery" : "Undo"}
           </Button>
         </Row>
+      </div>
+      <div class="cs-suggest">
+        <span>
+          Suggested target · {presets[suggestion().index]} &nbsp; / &nbsp;{" "}
+          {format(suggestion().size)} projected tokens
+        </span>
+        <Show when={tier() !== suggestion().index}>
+          <Button onClick={() => setTier(suggestion().index)}>
+            Use {presets[suggestion().index]}
+          </Button>
+        </Show>
       </div>
       <button
         type="button"
@@ -449,9 +520,10 @@ export function ContextSurgeon() {
             </Show>
           </section>
           <p class="op-help">
-            Auto uses the original sources and current target. Each test looks
-            for an exact answer in its source excerpt. Counts and answers are
-            simulated locally.
+            Focus replaces a tool summary with the original line that shares the
+            most task words. Auto uses the original sources and current target.
+            Each test looks for an exact answer in its source excerpt. Counts
+            and answers are simulated locally.
           </p>
         </section>
       </div>

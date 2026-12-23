@@ -19,7 +19,7 @@ export type Scenario = {
 export const scenarios: Scenario[] = [
   {
     name: "Release review",
-    task: "Hand off a software release after a long debugging session.",
+    task: "Hand off the release. Identify the failed checkout test and confirm where to deploy.",
     counts: [38912, 23040, 16640, 8192, 3336, 4096],
     sources: [
       {
@@ -27,7 +27,7 @@ export const scenarios: Scenario[] = [
         reply: "The failed test was $.",
         answer: "checkout.retry",
         original:
-          "CI · 1,384 passed, 1 failed. checkout.retry failed after 30 s. All other checkout tests passed.",
+          "CI · 1,384 tests passed.\ncheckout.retry failed after 30 s.\nAll other checks passed.",
         summary: "CI has one intermittent checkout failure.",
       },
       {
@@ -69,7 +69,7 @@ export const scenarios: Scenario[] = [
   },
   {
     name: "Night Train",
-    task: "Hand off a print order after the customer changes the run.",
+    task: "Confirm the uncoated paper weight and the revised print order.",
     counts: [27648, 24576, 17408, 9216, 4096, 4096],
     sources: [
       {
@@ -77,8 +77,8 @@ export const scenarios: Scenario[] = [
         reply: "We have $ stock.",
         answer: "120 gsm",
         original:
-          "Warehouse · Bay 12 has 32 boxes of uncoated 120 gsm A3. Bay 13 is empty.",
-        summary: "Uncoated A3 is in stock.",
+          "Warehouse · Bay 12 has 32 boxes.\nUncoated paper · 120 gsm.\nBay 13 is empty.",
+        summary: "The warehouse has boxes of uncoated paper in stock.",
       },
       {
         question: "How many copies?",
@@ -118,7 +118,7 @@ export const scenarios: Scenario[] = [
   },
   {
     name: "Field study",
-    task: "Prepare a research brief from an interview archive.",
+    task: "Prepare the research brief with the final count of interviews.",
     counts: [32768, 17920, 29696, 6144, 3584, 4096],
     sources: [
       {
@@ -126,7 +126,7 @@ export const scenarios: Scenario[] = [
         reply: "The final sample includes $.",
         answer: "38 interviews",
         original:
-          "Import · 42 recordings. Removed four duplicates. The final set contains 38 interviews.",
+          "Import · 42 recordings.\nRemoved four duplicates.\nFinal count · 38 interviews.",
         summary: "Imported recordings and removed duplicates.",
       },
       {
